@@ -1,0 +1,25 @@
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local biometric database & personal student photos (NEVER commit real biometric data)
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Auto-downloaded ONNX weights & tunnel binaries (fetched via download_models.py / run_iphone_demo.py)
+models/*.onnx
+models/*.part
+tools/
+*.exe
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
