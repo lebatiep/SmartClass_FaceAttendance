@@ -3,177 +3,289 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Đăng ký Khuôn mặt Đầu kỳ — SmartClass</title>
+  <title>Đăng ký Khuôn mặt Đầu kỳ — USTH ERP SmartClass</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-  <header class="bg-white border-b border-slate-200 px-4 py-3.5 sticky top-0 z-30">
-    <div class="max-w-md mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
-          <i data-lucide="user-check" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h1 class="text-sm font-bold text-slate-900 leading-tight">Đăng ký Khuôn mặt Đầu kỳ</h1>
-          <p class="text-xs text-slate-500">Thiết lập sinh trắc học lần đầu</p>
+<body class="min-h-screen flex flex-col bg-[#f7f9fc] text-slate-900">
+  <!-- Thanh Utility trên cùng chuẩn ERP USTH (Desktop) -->
+  <div class="usth-topbar hidden sm:block">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-end gap-5">
+      <a href="/">Trang chủ</a>
+      <a href="/">Học tập</a>
+      <a href="/">Hỏi đáp</a>
+      <a href="/">HDSD</a>
+      <a href="/">ERP</a>
+      <div class="flex items-center gap-1 pl-2 border-l border-white/25">
+        <span class="usth-lang-en">EN</span>
+        <span class="usth-lang-vi">VI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thanh Header chính nền trắng chuẩn USTH -->
+  <header class="usth-navbar sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="/" class="shrink-0 flex items-center" aria-label="USTH Home">
+          <svg class="h-10 w-auto" viewBox="0 0 136 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="2" y="43" font-family="'Be Vietnam Pro', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="-0.6" fill="#20328f">USTH</text>
+            <polygon points="90,8 104,18 104,26 90,16" fill="#e31e24" />
+            <polygon points="107,17 127,3 127,12 107,26" fill="#e31e24" />
+            <polygon points="107,29 124,17 124,25 114,32 114,40 107,44" fill="#20328f" />
+          </svg>
+        </a>
+        <div class="hidden md:block h-7 w-[1.5px] bg-[#e31e24]/80"></div>
+        <div class="hidden md:block min-w-0">
+          <h1 class="text-xs font-bold text-[#20328f] uppercase tracking-wide truncate">Đăng ký Khuôn mặt Đầu kỳ</h1>
+          <p class="text-[11px] text-slate-500 truncate">Thiết lập hồ sơ sinh trắc học USTH</p>
         </div>
       </div>
 
-      <div id="network-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-        <span id="network-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-        <span id="network-pill-text">Đang kiểm tra...</span>
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div id="network-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="network-pill-text">Đang kiểm tra...</span>
+        </div>
+
+        <div class="w-8 h-8 rounded-full bg-[#dce6f9] border border-[#bfd0f2] text-[#20328f] flex items-center justify-center font-bold text-xs shrink-0">
+          SV
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 flex items-center justify-center p-4">
-    <div class="w-full max-w-md">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-10">
+    <!-- Breadcrumb chuẩn ERP USTH -->
+    <nav class="flex items-center gap-2 text-xs sm:text-[13px] text-slate-500 mb-4" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-[#20328f]">Trang chủ</a>
+      <span>/</span>
+      <span>Học tập</span>
+      <span>/</span>
+      <span class="font-semibold text-[#20328f]">Đăng ký Face ID đầu kỳ</span>
+    </nav>
+
+    <!-- Folder Tab -->
+    <div class="usth-folder-bar mb-6">
+      <div class="usth-folder-tab">
+        <i data-lucide="user-check" class="w-4 h-4"></i>
+        <span>Hồ sơ sinh trắc học</span>
+      </div>
+    </div>
+
+    <div class="w-full max-w-md mx-auto">
 
       <!-- MÀN CHẶN KHI GIẢNG VIÊN ĐÃ ĐÓNG CỔNG ĐĂNG KÝ -->
-      <section id="gate-closed-card" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
-        <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4">
-          <i data-lucide="lock" class="w-7 h-7"></i>
+      <section id="gate-closed-card" class="hidden bg-white rounded-2xl border border-[#dfe6f2] shadow-[0_8px_28px_rgba(25,38,112,0.06)] overflow-hidden text-center">
+        <div class="h-1.5 w-full bg-gradient-to-r from-[#20328f] to-[#e31e24]"></div>
+        <div class="p-6">
+          <div class="w-14 h-14 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="lock" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-lg font-bold text-[#20328f] mb-1.5">Cổng đăng ký hiện đang đóng</h2>
+          <p id="gate-closed-reason" class="text-sm text-slate-500 mb-6">
+            Liên kết QR không còn hiệu lực hoặc Giảng viên đã khóa sổ đăng ký đầu kỳ.
+          </p>
+          <a href="/" class="usth-btn-primary w-full h-11 text-sm flex items-center justify-center gap-2">
+            <span>Chuyển sang Trang Điểm danh</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
         </div>
-        <h2 class="text-lg font-bold text-slate-900 mb-1.5">Cổng đăng ký hiện đang đóng</h2>
-        <p id="gate-closed-reason" class="text-sm text-slate-500 mb-6">
-          Liên kết QR không còn hiệu lực hoặc Giảng viên đã khóa sổ đăng ký đầu kỳ.
-        </p>
-        <a href="/" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
-          <span>Chuyển sang Trang Điểm danh</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
       </section>
 
       <!-- BƯỚC 1: NHẬP THÔNG TIN SINH VIÊN -->
-      <section id="enroll-step-form" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-        <div class="mb-5">
-          <span class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full mb-2">
-            Bước 1 / 2 &bull; Thông tin cá nhân
-          </span>
-          <h2 class="text-lg font-bold text-slate-900">Tạo hồ sơ Face ID của bạn</h2>
-          <p class="text-sm text-slate-500 mt-1">
-            Sau khi quét đủ 3 góc mặt, hồ sơ sẽ tự động khóa bảo vệ cho suốt học kỳ.
-          </p>
+      <section id="enroll-step-form" class="hidden bg-white rounded-2xl border border-[#dfe6f2] shadow-[0_8px_28px_rgba(25,38,112,0.06)] overflow-hidden">
+        <div class="h-1.5 w-full bg-gradient-to-r from-[#20328f] to-[#e31e24]"></div>
+        <div class="p-6">
+          <div class="mb-5">
+            <span class="inline-flex items-center gap-1 text-xs font-bold text-[#20328f] bg-[#dce6f9] px-3 py-1 rounded-full mb-2.5">
+              Bước 1 / 2 &bull; Thông tin sinh viên USTH
+            </span>
+            <h2 class="text-lg font-bold text-slate-900">Tạo hồ sơ Face ID của bạn</h2>
+            <p class="text-sm text-slate-500 mt-1">
+              Sau khi quét đủ 3 góc mặt, hồ sơ sẽ tự động khóa bảo vệ cho suốt học kỳ.
+            </p>
+          </div>
+
+          <div class="space-y-4 mb-6">
+            <div>
+              <label for="enroll-student-id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Mã số sinh viên (<span class="text-[#e31e24]">MSSV</span>)
+              </label>
+              <input
+                id="enroll-student-id"
+                type="text"
+                value="23BA14282"
+                placeholder="Ví dụ: 23BA14282"
+                class="usth-input w-full h-11 px-3.5 text-sm font-bold text-[#20328f] uppercase"
+              />
+            </div>
+
+            <div>
+              <label for="enroll-full-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Họ và tên sinh viên
+              </label>
+              <input
+                id="enroll-full-name"
+                type="text"
+                value="Nguyễn Minh Quân"
+                placeholder="Nhập đầy đủ họ và tên"
+                class="usth-input w-full h-11 px-3.5 text-sm font-medium"
+              />
+            </div>
+
+            <div>
+              <label for="enroll-class-code" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Mã lớp / Ngành học
+              </label>
+              <input
+                id="enroll-class-code"
+                type="text"
+                value="ICT-K23"
+                placeholder="Ví dụ: ICT-K23"
+                class="usth-input w-full h-11 px-3.5 text-sm font-semibold uppercase"
+              />
+            </div>
+          </div>
+
+          <div id="form-error" class="hidden rounded-xl p-3 text-sm mb-4 bg-red-50 border border-red-200 text-red-700"></div>
+
+          <button
+            id="btn-start-enroll"
+            type="button"
+            class="usth-btn-primary w-full h-12 text-sm flex items-center justify-center gap-2"
+          >
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <span>Tiếp tục quét 3 góc khuôn mặt</span>
+          </button>
         </div>
-
-        <div class="space-y-4 mb-6">
-          <div>
-            <label for="enroll-student-id" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-              Mã số sinh viên (MSSV)
-            </label>
-            <input
-              id="enroll-student-id"
-              type="text"
-              value="23BA14282"
-              placeholder="Ví dụ: 23BA14282"
-              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-indigo-600"
-            />
-          </div>
-
-          <div>
-            <label for="enroll-full-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-              Họ và tên
-            </label>
-            <input
-              id="enroll-full-name"
-              type="text"
-              value="Nguyễn Minh Quân"
-              placeholder="Nhập đầy đủ họ và tên"
-              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600"
-            />
-          </div>
-
-          <div>
-            <label for="enroll-class-code" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-              Mã lớp
-            </label>
-            <input
-              id="enroll-class-code"
-              type="text"
-              value="ICT-K23"
-              placeholder="Ví dụ: ICT-K23"
-              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-600"
-            />
-          </div>
-        </div>
-
-        <div id="form-error" class="hidden rounded-xl p-3 text-sm mb-4 bg-red-50 border border-red-200 text-red-700"></div>
-
-        <button
-          id="btn-start-enroll"
-          type="button"
-          class="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition"
-        >
-          <i data-lucide="camera" class="w-4 h-4"></i>
-          <span>Tiếp tục quét 3 góc khuôn mặt</span>
-        </button>
       </section>
 
       <!-- BƯỚC 2: QUÉT 3 GÓC MẶT -->
-      <section id="enroll-step-camera" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <div class="flex items-center justify-between mb-3">
-          <button id="btn-back-form" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800 py-1 px-2 rounded-lg hover:bg-slate-100">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            <span>Sửa thông tin</span>
-          </button>
-          <span id="enroll-step-badge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">Góc 1/3</span>
-        </div>
+      <section id="enroll-step-camera" class="hidden bg-white rounded-2xl border border-[#dfe6f2] shadow-[0_8px_28px_rgba(25,38,112,0.06)] overflow-hidden">
+        <div class="h-1.5 w-full bg-gradient-to-r from-[#20328f] to-[#e31e24]"></div>
+        <div class="p-5">
+          <div class="flex items-center justify-between mb-3">
+            <button id="btn-back-form" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-[#20328f] hover:bg-[#eef2fc] py-1.5 px-3 rounded-full border border-[#bfd0f2] transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Sửa thông tin</span>
+            </button>
+            <span id="enroll-step-badge" class="text-xs font-semibold text-[#20328f] bg-[#dce6f9] px-3 py-1 rounded-full">Góc 1/3</span>
+          </div>
 
-        <!-- 3 chip tiến trình góc mặt trực quan -->
-        <div class="grid grid-cols-3 gap-2 mb-3 text-center text-xs font-semibold">
-          <div id="pose-chip-center" class="py-1.5 px-2 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700">1. Nhìn thẳng</div>
-          <div id="pose-chip-left" class="py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-400">2. Quay trái</div>
-          <div id="pose-chip-right" class="py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-400">3. Quay phải</div>
-        </div>
+          <!-- 3 chip tiến trình góc mặt trực quan -->
+          <div class="grid grid-cols-3 gap-2 mb-3 text-center text-xs font-semibold">
+            <div id="pose-chip-center" class="py-1.5 px-2 rounded-lg border border-[#bfd0f2] bg-[#dce6f9] text-[#20328f]">1. Nhìn thẳng</div>
+            <div id="pose-chip-left" class="py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-400">2. Quay trái</div>
+            <div id="pose-chip-right" class="py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-400">3. Quay phải</div>
+          </div>
 
-        <p id="enroll-prompt" class="text-center text-base font-bold text-slate-900 mb-3 min-h-[28px]">
-          Nhìn thẳng vào camera
-        </p>
+          <div class="text-center mb-3 min-h-[40px] flex items-center justify-center px-3 py-1.5 rounded-xl bg-[#eef3fb]">
+            <p id="enroll-prompt" class="text-sm sm:text-base font-bold text-[#20328f]">
+              Nhìn thẳng vào camera
+            </p>
+          </div>
 
-        <div class="oval-viewport">
-          <video id="enroll-video" autoplay playsinline muted></video>
-          <svg class="oval-svg-mask" viewBox="0 0 330 440" preserveAspectRatio="none">
-            <defs>
-              <mask id="oval-cutout-enroll">
-                <rect width="330" height="440" fill="white" />
-                <ellipse cx="165" cy="215" rx="108" ry="145" fill="black" />
-              </mask>
-            </defs>
-            <rect width="330" height="440" fill="rgba(15, 23, 42, 0.72)" mask="url(#oval-cutout-enroll)" />
-            <ellipse cx="165" cy="215" rx="108" ry="145" fill="none" stroke="#6366f1" stroke-width="5" />
-          </svg>
-        </div>
+          <div class="oval-viewport">
+            <video id="enroll-video" autoplay playsinline muted></video>
+            <svg class="oval-svg-mask" viewBox="0 0 330 440" preserveAspectRatio="none">
+              <defs>
+                <mask id="oval-cutout-enroll">
+                  <rect width="330" height="440" fill="white" />
+                  <ellipse cx="165" cy="215" rx="108" ry="145" fill="black" />
+                </mask>
+              </defs>
+              <rect width="330" height="440" fill="rgba(16, 24, 64, 0.74)" mask="url(#oval-cutout-enroll)" />
+              <ellipse cx="165" cy="215" rx="108" ry="145" fill="none" stroke="#20328f" stroke-width="5" />
+            </svg>
+          </div>
 
-        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-4">
-          <div id="enroll-progress" class="h-full bg-indigo-600 transition-all duration-300 rounded-full" style="width: 15%"></div>
+          <div class="w-full h-2 bg-[#eef2fc] rounded-full overflow-hidden mt-4">
+            <div id="enroll-progress" class="h-full bg-[#20328f] transition-all duration-300 rounded-full" style="width: 15%"></div>
+          </div>
         </div>
       </section>
 
       <!-- BƯỚC 3: HOÀN TẤT -->
-      <section id="enroll-step-done" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center">
-        <div id="done-icon-ok" class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-          <i data-lucide="shield-check" class="w-9 h-9"></i>
-        </div>
-        <div id="done-icon-err" class="hidden w-16 h-16 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-4">
-          <i data-lucide="alert-circle" class="w-9 h-9"></i>
-        </div>
+      <section id="enroll-step-done" class="hidden bg-white rounded-2xl border border-[#dfe6f2] shadow-[0_8px_28px_rgba(25,38,112,0.06)] overflow-hidden text-center">
+        <div class="h-1.5 w-full bg-gradient-to-r from-[#20328f] to-[#e31e24]"></div>
+        <div class="p-6">
+          <div id="done-icon-ok" class="w-16 h-16 rounded-full bg-[#e7f9ed] text-[#16a34a] flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="shield-check" class="w-9 h-9"></i>
+          </div>
+          <div id="done-icon-err" class="hidden w-16 h-16 rounded-full bg-red-50 text-[#e31e24] flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="alert-circle" class="w-9 h-9"></i>
+          </div>
 
-        <h2 id="done-title" class="text-xl font-bold text-slate-900 mb-1.5">Đã khóa bảo vệ hồ sơ</h2>
-        <p id="done-message" class="text-sm text-slate-500 mb-6">--</p>
+          <h2 id="done-title" class="text-xl font-bold text-[#20328f] mb-1.5">Đã khóa bảo vệ hồ sơ</h2>
+          <p id="done-message" class="text-sm text-slate-500 mb-6">--</p>
 
-        <a id="btn-go-checkin" href="/" class="w-full h-12 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
-          <span>Vào trang Điểm danh ngay</span>
-          <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-        <button id="btn-retry-enroll" type="button" class="hidden w-full h-11 rounded-xl bg-slate-900 text-white font-semibold text-sm">
-          Thử quét lại
-        </button>
+          <a id="btn-go-checkin" href="/" class="usth-btn-primary w-full h-12 text-sm flex items-center justify-center gap-2">
+            <span>Vào trang Điểm danh ngay</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <button id="btn-retry-enroll" type="button" class="hidden usth-btn-outline w-full h-11 text-sm">
+            Thử quét lại
+          </button>
+        </div>
       </section>
 
     </div>
   </main>
+
+  <!-- Footer chuẩn USTH -->
+  <footer class="usth-footer mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="md:col-span-8 space-y-4">
+          <div class="flex items-center gap-4">
+            <svg class="h-12 w-auto shrink-0" viewBox="0 0 136 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="2" y="43" font-family="'Be Vietnam Pro', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="-0.6" fill="#20328f">USTH</text>
+              <polygon points="90,8 104,18 104,26 90,16" fill="#e31e24" />
+              <polygon points="107,17 127,3 127,12 107,26" fill="#e31e24" />
+              <polygon points="107,29 124,17 124,25 114,32 114,40 107,44" fill="#20328f" />
+            </svg>
+            <div class="w-[2.5px] h-14 bg-[#e31e24] shrink-0"></div>
+            <div class="text-[#20328f] font-bold text-sm sm:text-[15px] leading-snug uppercase">
+              <p>TRƯỜNG ĐẠI HỌC</p>
+              <p>KHOA HỌC VÀ CÔNG NGHỆ</p>
+              <p>HÀ NỘI</p>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-xs text-slate-700">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+              <span class="inline-flex items-center gap-2">
+                <i data-lucide="mail" class="w-4 h-4 text-[#20328f]"></i>
+                <span>officeusth@usth.edu.vn</span>
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <i data-lucide="phone" class="w-4 h-4 text-[#20328f]"></i>
+                <span>+84-24 37 91 69 60</span>
+              </span>
+            </div>
+            <p class="inline-flex items-start gap-2">
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#20328f] shrink-0 mt-0.5"></i>
+              <span>Tòa nhà A21, Viện Hàn lâm Khoa học và Công nghệ Việt Nam, 18 Hoàng Quốc Việt, Cầu Giấy, Hà Nội</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="md:col-span-4">
+          <h3 class="usth-footer-heading">Liên kết nhanh</h3>
+          <ul class="space-y-2 text-xs font-medium text-slate-700">
+            <li><a href="/" class="hover:text-[#20328f]">Trang chủ Điểm danh</a></li>
+            <li><a href="/teacher" class="hover:text-[#20328f]">Cổng Giảng viên</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-[#dce4f2] text-[11px] text-slate-500">
+        &copy;2026 usth.edu.vn. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
 
   <canvas id="capture-canvas" class="hidden"></canvas>
   <script type="module" src="/js/enroll.js"></script>

@@ -202,6 +202,10 @@ class LockProfileRequest(BaseModel):
     locked: bool
 
 
+class StudentBulkDeleteRequest(BaseModel):
+    student_ids: list[str] = Field(..., min_length=1)
+
+
 class StudentExportRequest(BaseModel):
     format: str = Field(default="zip", pattern="^(zip|xlsx)$")
     student_ids: list[str] | None = None
@@ -608,6 +612,13 @@ async def api_teacher_login(payload: TeacherLoginRequest) -> dict[str, Any]:
 async def api_teacher_dashboard(request: Request) -> dict[str, Any]:
     client_ip = extract_client_ip(request)
     cfg = _resolve_active_settings(client_ip)
+    # Nếu trước đó test localhost bị lưu LOCAL_AND_LAN, khi Giảng viên mở qua HTTPS Tunnel (IP Public) thì tự đồng bộ sang dải Wi-Fi hiện tại của Giảng viên
+    ip_obj = ipaddress.ip_address(client_ip)
+    if cfg["allowed_cidr"] == "LOCAL_AND_LAN" and not ip_obj.is_loopback and not ip_obj.is_private:
+        cfg = db.update_settings(
+            school_ip=client_ip,
+            allowed_cidr=derive_school_cidr(client_ip),
+        )
     base = _base_url(request)
     today = db.local_today_str()
 
@@ -705,6 +716,30 @@ async def api_teacher_upsert_student(payload: StudentCreateRequest) -> dict[str,
     )
     await ws_hub.broadcast({"event": "ROSTER_UPDATED"})
     return {"student": st}
+
+
+@app.delete(
+    "/api/teacher/students/{student_id}",
+    dependencies=[Depends(require_teacher_pin)],
+)
+async def api_teacher_delete_student(student_id: str) -> dict[str, Any]:
+    ok = db.delete_student(student_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail="Không tìm thấy sinh viên cần xóa.")
+    await ws_hub.broadcast({"event": "ROSTER_UPDATED"})
+    return {"ok": True, "deleted": 1, "student_id": student_id.strip().upper()}
+
+
+@app.post(
+    "/api/teacher/students/bulk-delete",
+    dependencies=[Depends(require_teacher_pin)],
+)
+async def api_teacher_bulk_delete_students(
+    payload: StudentBulkDeleteRequest,
+) -> dict[str, Any]:
+    deleted = db.delete_students(payload.student_ids)
+    await ws_hub.broadcast({"event": "ROSTER_UPDATED"})
+    return {"ok": True, "deleted": deleted}
 
 
 @app.get("/api/teacher/template.xlsx", dependencies=[Depends(require_teacher_pin)])
@@ -826,12 +861,20 @@ async def api_teacher_clear_today() -> dict[str, Any]:
 
 
 @app.get("/api/teacher/attendance/export.xlsx", dependencies=[Depends(require_teacher_pin)])
-async def api_teacher_export_xlsx() -> Response:
+async def api_teacher_export_xlsx(
+    class_code: str | None = Query(default=None),
+) -> Response:
     today = db.local_today_str()
     cfg = db.get_settings()
     campus_title = cfg["campus_name"]
 
+    # Danh sách sinh viên đã được sắp xếp chuẩn theo đúng thứ tự import gốc (import_order ASC)
     all_students = db.list_students()
+    if class_code and class_code.strip() and class_code.strip().upper() != "ALL":
+        target_cls = class_code.strip().upper()
+        all_students = [
+            st for st in all_students if str(st.get("class_code") or "").upper() == target_cls
+        ]
     records = db.list_daily_attendance(today)
 
     xlsx_bytes = bulk_importer.export_daily_attendance_xlsx_bytes(

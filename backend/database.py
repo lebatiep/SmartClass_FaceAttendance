@@ -52,7 +52,8 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 class_code TEXT NOT NULL,
                 is_face_locked INTEGER NOT NULL DEFAULT 0,
                 enrolled_at TEXT,
-                avatar_rel_path TEXT
+                avatar_rel_path TEXT,
+                import_order INTEGER
             );
 
             CREATE TABLE IF NOT EXISTS face_embeddings (
@@ -96,12 +97,17 @@ def init_db(db_path: Path = DB_PATH) -> None:
             """
         )
 
-        # Tự động nâng cấp cột ảnh cho DB cũ mà không mất dữ liệu khuôn mặt đã lưu
+        # Tự động nâng cấp cột ảnh & thứ tự import cho DB cũ mà không mất dữ liệu khuôn mặt đã lưu
         st_cols = {
             r[1] for r in conn.execute("PRAGMA table_info(students)").fetchall()
         }
         if "avatar_rel_path" not in st_cols:
             conn.execute("ALTER TABLE students ADD COLUMN avatar_rel_path TEXT")
+        if "import_order" not in st_cols:
+            conn.execute("ALTER TABLE students ADD COLUMN import_order INTEGER")
+        conn.execute(
+            "UPDATE students SET import_order = rowid WHERE import_order IS NULL"
+        )
 
         log_cols = {
             r[1] for r in conn.execute("PRAGMA table_info(attendance_logs)").fetchall()
@@ -131,13 +137,13 @@ def init_db(db_path: Path = DB_PATH) -> None:
         count = conn.execute("SELECT COUNT(*) FROM students").fetchone()[0]
         if count == 0:
             sample_students = [
-                ("23BA14282", "Nguyễn Minh Quân", "ICT-K23"),
-                ("23BA14015", "Trần Thu Hà", "ICT-K23"),
-                ("23BA14108", "Lê Hoàng Nam", "ICT-K23"),
-                ("23BA14201", "Phạm Khánh Linh", "ICT-K23"),
+                ("23BA14282", "Nguyễn Minh Quân", "ICT-K23", 1),
+                ("23BA14015", "Trần Thu Hà", "ICT-K23", 2),
+                ("23BA14108", "Lê Hoàng Nam", "ICT-K23", 3),
+                ("23BA14201", "Phạm Khánh Linh", "ICT-K23", 4),
             ]
             conn.executemany(
-                "INSERT INTO students (student_id, full_name, class_code) VALUES (?, ?, ?)",
+                "INSERT INTO students (student_id, full_name, class_code, import_order) VALUES (?, ?, ?, ?)",
                 sample_students,
             )
 
@@ -198,10 +204,19 @@ def update_settings(
     return dict(row)
 
 
+def get_next_import_order_base(db_path: Path = DB_PATH) -> int:
+    with get_db(db_path) as conn:
+        max_ord = conn.execute(
+            "SELECT COALESCE(MAX(import_order), 0) FROM students"
+        ).fetchone()[0]
+    return int(max_ord) + 1
+
+
 def upsert_student(
     student_id: str,
     full_name: str,
     class_code: str = "ICT-K23",
+    import_order: int | None = None,
     db_path: Path = DB_PATH,
 ) -> dict[str, Any]:
     sid = student_id.strip().upper()
@@ -212,19 +227,68 @@ def upsert_student(
             "SELECT * FROM students WHERE student_id = ?", (sid,)
         ).fetchone()
         if existing is None:
+            resolved_order = (
+                import_order
+                if import_order is not None
+                else int(
+                    conn.execute(
+                        "SELECT COALESCE(MAX(import_order), 0) + 1 FROM students"
+                    ).fetchone()[0]
+                )
+            )
             conn.execute(
-                "INSERT INTO students (student_id, full_name, class_code) VALUES (?, ?, ?)",
-                (sid, name, cls),
+                "INSERT INTO students (student_id, full_name, class_code, import_order) VALUES (?, ?, ?, ?)",
+                (sid, name, cls, resolved_order),
             )
         else:
-            conn.execute(
-                "UPDATE students SET full_name = ?, class_code = ? WHERE student_id = ?",
-                (name, cls, sid),
-            )
+            if import_order is not None:
+                conn.execute(
+                    "UPDATE students SET full_name = ?, class_code = ?, import_order = ? WHERE student_id = ?",
+                    (name, cls, import_order, sid),
+                )
+            else:
+                conn.execute(
+                    "UPDATE students SET full_name = ?, class_code = ? WHERE student_id = ?",
+                    (name, cls, sid),
+                )
         row = conn.execute(
             "SELECT * FROM students WHERE student_id = ?", (sid,)
         ).fetchone()
     return dict(row)
+
+
+def delete_students(student_ids: list[str], db_path: Path = DB_PATH) -> int:
+    cleaned = [s.strip().upper() for s in student_ids if s and s.strip()]
+    if not cleaned:
+        return 0
+    placeholders = ",".join("?" for _ in cleaned)
+    avatar_paths: list[str] = []
+    with get_db(db_path) as conn:
+        rows = conn.execute(
+            f"SELECT avatar_rel_path FROM students WHERE student_id IN ({placeholders})",
+            cleaned,
+        ).fetchall()
+        avatar_paths = [r["avatar_rel_path"] for r in rows if r["avatar_rel_path"]]
+        cur = conn.execute(
+            f"DELETE FROM students WHERE student_id IN ({placeholders})",
+            cleaned,
+        )
+        deleted_count = cur.rowcount
+
+    if db_path == DB_PATH:
+        base_photos = PHOTOS_DIR.resolve()
+        for rel in avatar_paths:
+            try:
+                target = (base_photos / rel).resolve()
+                if target.is_relative_to(base_photos) and target.is_file():
+                    target.unlink(missing_ok=True)
+            except Exception:
+                pass
+    return deleted_count
+
+
+def delete_student(student_id: str, db_path: Path = DB_PATH) -> bool:
+    return delete_students([student_id], db_path=db_path) > 0
 
 
 def list_students(db_path: Path = DB_PATH) -> list[dict[str, Any]]:
@@ -236,7 +300,7 @@ def list_students(db_path: Path = DB_PATH) -> list[dict[str, Any]]:
             FROM students s
             LEFT JOIN face_embeddings fe ON fe.student_id = s.student_id
             GROUP BY s.student_id
-            ORDER BY s.student_id ASC
+            ORDER BY COALESCE(s.import_order, s.rowid) ASC, s.rowid ASC
             """
         ).fetchall()
     return [dict(r) for r in rows]

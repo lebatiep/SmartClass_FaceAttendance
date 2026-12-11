@@ -972,6 +972,7 @@ def process_bulk_import(
     roster_only_count = 0
     skipped_locked_count = 0
     errors: list[str] = []
+    base_order = db.get_next_import_order_base(db_path=db_path)
 
     # ------------------------------------------------------------------
     # LUỒNG 0: GÓI HỒ SƠ DI ĐỘNG XUẤT TỪ LỚP KHÁC (KHÔI PHỤC NGUYÊN VECTOR 100%)
@@ -980,6 +981,7 @@ def process_bulk_import(
         total_pack_items = 0
         for manifest_obj, zip_map in portable_manifests:
             for item in manifest_obj.get("students", []):
+                row_order = base_order + total_pack_items
                 total_pack_items += 1
                 sid = str(item["student_id"]).strip().upper()
                 full_name = str(item["full_name"]).strip()
@@ -990,7 +992,13 @@ def process_bulk_import(
                 )
 
                 existing = db.get_student(sid, db_path=db_path)
-                db.upsert_student(sid, full_name, target_cls, db_path=db_path)
+                db.upsert_student(
+                    sid,
+                    full_name,
+                    target_cls,
+                    import_order=row_order,
+                    db_path=db_path,
+                )
 
                 pose_b64_map: dict[str, str] = item.get("pose_vectors_b64") or {}
                 photo_arc = item.get("photo_file") or ""
@@ -1065,7 +1073,7 @@ def process_bulk_import(
             if psid:
                 by_parsed_sid[psid.upper()] = img_bytes
 
-        for entry in roster_entries:
+        for idx, entry in enumerate(roster_entries):
             sid = entry["student_id"]
             full_name = entry["full_name"]
             cls_code = (
@@ -1075,7 +1083,13 @@ def process_bulk_import(
             )
 
             existing = db.get_student(sid, db_path=db_path)
-            db.upsert_student(sid, full_name, cls_code, db_path=db_path)
+            db.upsert_student(
+                sid,
+                full_name,
+                cls_code,
+                import_order=base_order + idx,
+                db_path=db_path,
+            )
 
             # Tìm nguồn ảnh: 1) Ảnh nhúng trong dòng Excel -> 2) Cột tên file ảnh -> 3) Tên file khớp MSSV
             photo_bytes: bytes | None = entry.get("embedded_photo")
@@ -1137,7 +1151,7 @@ def process_bulk_import(
             "Không tìm thấy file Excel (.xlsx/.csv), file nén (.zip) hay file ảnh thẻ hợp lệ nào."
         )
 
-    for img_name, img_bytes in image_pool:
+    for idx, (img_name, img_bytes) in enumerate(image_pool):
         try:
             bgr = decode_image_bytes(img_bytes)
         except Exception as exc:
@@ -1184,7 +1198,13 @@ def process_bulk_import(
 
         try:
             emb, avatar_jpg, conf = vision_engine.extract_id_card_face(bgr)
-            db.upsert_student(sid, resolved_name, resolved_cls, db_path=db_path)
+            db.upsert_student(
+                sid,
+                resolved_name,
+                resolved_cls,
+                import_order=base_order + idx,
+                db_path=db_path,
+            )
             rel_avatar = db.save_profile_photo_bytes(sid, avatar_jpg)
             db.save_student_embeddings(
                 sid,

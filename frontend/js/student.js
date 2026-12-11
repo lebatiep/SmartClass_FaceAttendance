@@ -103,10 +103,10 @@ async function checkStudentWifiStatus() {
     }
 
     if (wf.allowed) {
-      pill.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
-      dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+      pill.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#e7f9ed] text-[#16a34a] border border-emerald-200";
+      dot.className = "w-2 h-2 rounded-full bg-[#16a34a]";
       pillText.textContent = "Wi-Fi Trường Hợp lệ";
-      alertBox.className = "rounded-xl p-3.5 text-sm mb-5 bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-2.5";
+      alertBox.className = "rounded-xl p-3.5 text-sm mb-5 bg-[#e7f9ed] border border-emerald-200 text-emerald-900 flex items-start gap-2.5";
       const queueHint =
         q && q.waiting_total > 0
           ? ` (Hiện có ${q.waiting_total} SV đang xếp hàng chờ lượt)`
@@ -289,7 +289,7 @@ async function launchAdmittedCameraFlow(studentId, slotSeconds) {
   let actionFrameB64 = null;
   let lastVideoTime = -1;
 
-  borderEl.setAttribute("stroke", "#2563eb");
+  borderEl.setAttribute("stroke", "#20328f");
   progressEl.style.width = "15%";
 
   const evaluateChallenge = (chalId, m) => {

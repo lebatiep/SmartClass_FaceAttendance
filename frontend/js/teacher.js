@@ -58,6 +58,12 @@ async function teacherFetch(url, options = {}) {
 // -------------------------
 // Navigation & View States
 // -------------------------
+const SECTION_LABELS = {
+  live: "Điểm danh Hôm nay",
+  roster: "Danh sách Sinh viên",
+  settings: "Mạng Wi-Fi Trường",
+};
+
 function switchSection(sectionName) {
   ["live", "roster", "settings"].forEach((name) => {
     document
@@ -68,14 +74,40 @@ function switchSection(sectionName) {
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     const isActive = btn.dataset.nav === sectionName;
     btn.className = isActive
-      ? "nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5"
-      : "nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5";
+      ? "nav-tab usth-nav-item active"
+      : "nav-tab usth-nav-item";
   });
+
+  const bc = document.getElementById("breadcrumb-current");
+  if (bc && SECTION_LABELS[sectionName]) {
+    bc.textContent = SECTION_LABELS[sectionName];
+  }
+  const drawer = document.getElementById("mobile-menu-drawer");
+  if (drawer) drawer.classList.add("hidden");
   refreshIcons();
 }
 
 document.querySelectorAll(".nav-tab").forEach((btn) => {
   btn.addEventListener("click", () => switchSection(btn.dataset.nav));
+});
+
+document.querySelectorAll("[data-mobile-nav]").forEach((btn) => {
+  btn.addEventListener("click", () => switchSection(btn.dataset.mobileNav));
+});
+
+const mobileDrawer = document.getElementById("mobile-menu-drawer");
+document.getElementById("btn-open-mobile-menu")?.addEventListener("click", () => {
+  mobileDrawer?.classList.remove("hidden");
+});
+document.getElementById("btn-close-mobile-menu")?.addEventListener("click", () => {
+  mobileDrawer?.classList.add("hidden");
+});
+mobileDrawer?.addEventListener("click", (e) => {
+  if (e.target === mobileDrawer) mobileDrawer.classList.add("hidden");
+});
+document.getElementById("btn-mobile-logout")?.addEventListener("click", () => {
+  mobileDrawer?.classList.add("hidden");
+  document.getElementById("btn-logout")?.click();
 });
 
 function showLoginView(errMsg = "") {
@@ -179,6 +211,8 @@ async function loadDashboard() {
     document.getElementById("teacher-ip-text").textContent = `IP máy hiện tại: ${data.teacher_ip}`;
     document.getElementById("today-label").textContent = data.today;
     document.getElementById("kpi-present").textContent = `${attendance.length} sinh viên`;
+    const bellBadge = document.getElementById("nav-bell-badge");
+    if (bellBadge) bellBadge.textContent = String(attendance.length);
 
     const enrolledTotal = students.filter((st) => st.vector_count > 0).length;
     document.getElementById("kpi-enrolled").textContent = `${enrolledTotal} / ${students.length}`;
@@ -193,10 +227,10 @@ async function loadDashboard() {
     const simBtn = document.getElementById("btn-toggle-crowd-sim");
     if (currentSimRemaining > 0) {
       simBtn.textContent = `Dừng giả lập (còn ${currentSimRemaining} SV ảo)`;
-      simBtn.className = "mt-1.5 text-[11px] font-semibold text-amber-600 hover:text-amber-800 hover:underline";
+      simBtn.className = "mt-1.5 text-[11px] font-semibold text-[#e31e24] hover:underline";
     } else {
       simBtn.textContent = "+ Giả lập 60 SV xếp hàng";
-      simBtn.className = "mt-1.5 text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline";
+      simBtn.className = "mt-1.5 text-[11px] font-semibold text-[#20328f] hover:underline";
     }
 
     const wifiText = s.require_wifi_match
@@ -224,17 +258,17 @@ async function loadDashboard() {
 
     renderQr("qr-enroll-box", data.enroll_qr_url);
     if (currentEnrollmentOpen) {
-      enrollBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700";
+      enrollBadge.className = "usth-status-ok";
       enrollBadge.textContent = "Đang mở cho sinh viên đăng ký";
       toggleGateBtn.textContent = "Đóng cổng đăng ký";
-      toggleGateBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-700 transition";
+      toggleGateBtn.className = "px-4 py-1.5 rounded-full text-xs font-semibold bg-[#e31e24] text-white hover:bg-red-700 transition";
       qrEnrollBox.style.opacity = "1";
       document.getElementById("url-enroll-text").textContent = data.enroll_qr_url;
     } else {
-      enrollBadge.className = "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500";
+      enrollBadge.className = "usth-status-muted";
       enrollBadge.textContent = "Cổng đăng ký đầu kỳ đã đóng";
       toggleGateBtn.textContent = "Mở lại cổng đăng ký";
-      toggleGateBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition";
+      toggleGateBtn.className = "usth-btn-primary px-4 py-1.5 text-xs";
       qrEnrollBox.style.opacity = "0.25";
       document.getElementById("url-enroll-text").textContent = "Liên kết cũ đã bị vô hiệu hóa.";
     }
@@ -262,9 +296,13 @@ function renderAttendanceTable(records) {
     tbody.innerHTML = `
       <tr>
         <td colspan="5" class="py-12 px-4 text-center text-slate-400 text-sm">
-          Chưa có sinh viên nào quét điểm danh trong hôm nay.
+          <div class="flex flex-col items-center gap-1.5">
+            <i data-lucide="inbox" class="w-8 h-8 text-slate-300"></i>
+            <span>Không có dữ liệu điểm danh hôm nay</span>
+          </div>
         </td>
       </tr>`;
+    refreshIcons();
     return;
   }
 
@@ -276,29 +314,29 @@ function renderAttendanceTable(records) {
 
       const photoCell = chkSrc
         ? `<button type="button" class="photo-compare-trigger inline-flex items-center gap-2 group" data-idx="${idx}" title="Bấm phóng to đối chiếu">
-             <img src="${chkSrc}" alt="Hôm nay" class="w-11 h-11 rounded-xl object-cover ring-2 ring-emerald-500 group-hover:scale-105 transition" />
+             <img src="${chkSrc}" alt="Hôm nay" class="w-11 h-11 rounded-xl object-cover ring-2 ring-[#16a34a] group-hover:scale-105 transition" />
              ${
                refSrc
-                 ? `<img src="${refSrc}" alt="Ảnh gốc" class="w-9 h-9 rounded-lg object-cover border border-slate-200 opacity-85 group-hover:opacity-100 transition" />`
+                 ? `<img src="${refSrc}" alt="Ảnh gốc" class="w-9 h-9 rounded-lg object-cover border border-[#bfd0f2] opacity-85 group-hover:opacity-100 transition" />`
                  : ""
              }
            </button>`
         : `<span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-100 text-[11px] text-slate-400">Không ảnh</span>`;
 
       return `
-        <tr class="hover:bg-slate-50/80 transition">
-          <td class="py-3 px-4">${photoCell}</td>
-          <td class="py-3 px-4">
-            <p class="font-bold text-slate-900">${r.full_name}</p>
-            <p class="text-xs text-slate-500">${r.student_id} &bull; ${r.class_code}</p>
+        <tr class="transition">
+          <td>${photoCell}</td>
+          <td>
+            <p class="font-bold text-[#20328f]">${r.full_name}</p>
+            <p class="text-xs text-slate-500"><span class="font-semibold text-[#e31e24]">${r.student_id}</span> &bull; ${r.class_code}</p>
           </td>
-          <td class="py-3 px-4">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+          <td>
+            <span class="usth-status-ok">
               ${(r.liveness_score * 100).toFixed(0)}% người thật
             </span>
           </td>
-          <td class="py-3 px-4 font-semibold text-slate-700">${r.similarity_score}</td>
-          <td class="py-3 px-4 text-right text-xs font-medium text-slate-500 tabular-nums">${timeStr}</td>
+          <td class="font-semibold text-slate-700">${r.similarity_score}</td>
+          <td class="text-right text-xs font-medium text-slate-600 tabular-nums">${timeStr}</td>
         </tr>
       `;
     })
@@ -321,6 +359,39 @@ function renderAttendanceTable(records) {
 // -------------------------
 // Student Roster, Search & Portable Export
 // -------------------------
+let rosterToastTimer = null;
+function showRosterToast(msg, isError = false) {
+  const el = document.getElementById("roster-toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = isError
+    ? "rounded-xl px-4 py-2.5 text-xs font-semibold bg-red-50 border border-red-200 text-[#e31e24]"
+    : "rounded-xl px-4 py-2.5 text-xs font-semibold bg-[#e7f9ed] border border-emerald-200 text-[#16a34a]";
+  el.classList.remove("hidden");
+  if (rosterToastTimer) clearTimeout(rosterToastTimer);
+  rosterToastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function highlightMssvMatch(sid, rawQuery) {
+  const cleanSid = String(sid || "");
+  const q = String(rawQuery || "").trim().toUpperCase();
+  if (!q) return escapeHtml(cleanSid);
+  const idx = cleanSid.toUpperCase().indexOf(q);
+  if (idx < 0) return escapeHtml(cleanSid);
+  const before = escapeHtml(cleanSid.slice(0, idx));
+  const match = escapeHtml(cleanSid.slice(idx, idx + q.length));
+  const after = escapeHtml(cleanSid.slice(idx + q.length));
+  return `${before}<mark class="bg-amber-200 text-[#e31e24] px-0.5 rounded font-extrabold">${match}</mark>${after}`;
+}
+
 function populateClassFilterDropdown(students) {
   const sel = document.getElementById("filter-class-select");
   const prev = sel.value || "ALL";
@@ -334,36 +405,77 @@ function populateClassFilterDropdown(students) {
     `<option value="ALL">Tất cả các lớp (${students.length})</option>` +
     classes.map((c) => `<option value="${c}">${c} (${counts[c]})</option>`).join("");
   sel.value = classes.includes(prev) ? prev : "ALL";
+
+  const attExportSel = document.getElementById("attendance-export-class");
+  if (attExportSel) {
+    const prevAtt = attExportSel.value || "ALL";
+    attExportSel.innerHTML =
+      `<option value="ALL">Tất cả lớp (thứ tự import)</option>` +
+      classes.map((c) => `<option value="${c}">Lớp ${c} (${counts[c]} SV)</option>`).join("");
+    attExportSel.value = classes.includes(prevAtt) ? prevAtt : "ALL";
+  }
 }
 
 function getFilteredStudents() {
+  const mssvInput = document.getElementById("quick-mssv-input");
+  const mssvQuery = stripVietnamese((mssvInput ? mssvInput.value : "").trim());
+  const clearMssvBtn = document.getElementById("btn-clear-mssv");
+  if (clearMssvBtn) {
+    clearMssvBtn.classList.toggle("hidden", !mssvQuery);
+  }
+
   const q = stripVietnamese(document.getElementById("search-student-input").value.trim());
   const cls = document.getElementById("filter-class-select").value || "ALL";
-  return allStudentsCache.filter((st) => {
-    if (cls !== "ALL" && (st.class_code || "").toUpperCase() !== cls) return false;
-    if (!q) return true;
-    return (
-      stripVietnamese(st.student_id).includes(q) ||
-      stripVietnamese(st.full_name).includes(q) ||
-      stripVietnamese(st.class_code).includes(q)
-    );
+
+  // Gán STT thứ tự import gốc trong phạm vi lớp đang xem (1, 2, 3...)
+  const classBaseList = allStudentsCache.filter(
+    (st) => cls === "ALL" || (st.class_code || "").toUpperCase() === cls
+  );
+  const sttBySid = new Map();
+  classBaseList.forEach((st, index) => {
+    sttBySid.set(st.student_id, index + 1);
   });
+
+  return classBaseList
+    .filter((st) => {
+      if (mssvQuery && !stripVietnamese(st.student_id).includes(mssvQuery)) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        stripVietnamese(st.student_id).includes(q) ||
+        stripVietnamese(st.full_name).includes(q) ||
+        stripVietnamese(st.class_code).includes(q)
+      );
+    })
+    .map((st) => ({
+      ...st,
+      _importStt: sttBySid.get(st.student_id) || 1,
+    }));
 }
 
 function applyStudentSearchAndRender() {
   const filtered = getFilteredStudents();
+  const rawMssvQuery = (document.getElementById("quick-mssv-input")?.value || "").trim();
   document.getElementById("roster-count").textContent = `${filtered.length} / ${allStudentsCache.length}`;
 
   const summaryEl = document.getElementById("selection-summary");
   const clearBtn = document.getElementById("btn-clear-selection");
   const selectAllChk = document.getElementById("chk-select-all");
+  const bulkDelBtn = document.getElementById("btn-delete-selected");
+  const bulkDelLabel = document.getElementById("btn-delete-selected-label");
 
   if (selectedStudentIds.size > 0) {
-    summaryEl.innerHTML = `Đã chọn <strong class="text-blue-600">${selectedStudentIds.size} sinh viên</strong> để xuất`;
+    summaryEl.innerHTML = `Đã chọn <strong class="text-[#20328f]">${selectedStudentIds.size} sinh viên</strong>`;
     clearBtn.classList.remove("hidden");
+    if (bulkDelBtn && bulkDelLabel) {
+      bulkDelLabel.textContent = `Xóa đã chọn (${selectedStudentIds.size})`;
+      bulkDelBtn.classList.remove("hidden");
+    }
   } else {
     summaryEl.textContent = `Sẽ xuất ${filtered.length} SV đang hiển thị`;
     clearBtn.classList.add("hidden");
+    if (bulkDelBtn) bulkDelBtn.classList.add("hidden");
   }
 
   selectAllChk.checked =
@@ -371,7 +483,7 @@ function applyStudentSearchAndRender() {
 
   const tbody = document.getElementById("students-tbody");
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">Không tìm thấy sinh viên nào khớp từ khóa.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="py-12 text-center text-slate-400">Không tìm thấy sinh viên nào khớp mã hoặc bộ lọc</td></tr>`;
     return;
   }
 
@@ -383,39 +495,54 @@ function applyStudentSearchAndRender() {
       const refSrc = photoUrl(st.avatar_rel_path);
 
       const avatarHtml = refSrc
-        ? `<img src="${refSrc}" alt="${st.student_id}" data-idx="${idx}" class="roster-avatar w-10 h-10 rounded-xl object-cover border border-slate-200 cursor-pointer hover:scale-105 transition" />`
+        ? `<img src="${refSrc}" alt="${escapeHtml(st.student_id)}" data-idx="${idx}" class="roster-avatar w-10 h-10 rounded-xl object-cover border border-[#bfd0f2] cursor-pointer hover:scale-105 transition" />`
         : `<span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 text-xs text-slate-400">--</span>`;
 
+      const lockBtnHtml = enrolled
+        ? `<button type="button" class="btn-lock px-3 py-1 rounded-full text-xs font-semibold border transition ${
+            locked
+              ? "usth-btn-outline"
+              : "bg-amber-50 border-amber-300 text-amber-700 hover:bg-amber-100"
+          }" data-sid="${escapeHtml(st.student_id)}" data-locked="${locked ? 1 : 0}">
+            ${locked ? "Mở khóa" : "Khóa"}
+          </button>`
+        : "";
+
+      const deleteBtnHtml = `
+        <button
+          type="button"
+          class="btn-delete-student inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold border border-[#e31e24]/45 text-[#e31e24] bg-white hover:bg-red-50 transition"
+          data-sid="${escapeHtml(st.student_id)}"
+          data-name="${escapeHtml(st.full_name)}"
+          title="Xóa sinh viên khỏi lớp"
+        >
+          <span>Xóa</span>
+        </button>`;
+
       return `
-        <tr class="${checked ? "bg-blue-50/60" : "hover:bg-slate-50/80"} transition">
-          <td class="py-3 px-4">
-            <input type="checkbox" class="chk-student-row w-4 h-4 rounded border-slate-300 text-blue-600" data-sid="${st.student_id}" ${checked ? "checked" : ""} />
+        <tr class="${checked ? "bg-[#eef3fb]" : ""} transition">
+          <td class="text-center">
+            <input type="checkbox" class="chk-student-row w-4 h-4 rounded border-slate-400 text-[#20328f]" data-sid="${escapeHtml(st.student_id)}" ${checked ? "checked" : ""} />
           </td>
-          <td class="py-3 px-4">${avatarHtml}</td>
-          <td class="py-3 px-4 font-bold text-slate-900">${st.student_id}</td>
-          <td class="py-3 px-4 font-medium text-slate-800">${st.full_name}</td>
-          <td class="py-3 px-4">
-            <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-semibold">${st.class_code}</span>
+          <td class="text-center font-semibold text-slate-500 tabular-nums">${st._importStt}</td>
+          <td>${avatarHtml}</td>
+          <td class="font-bold text-[#20328f]">${highlightMssvMatch(st.student_id, rawMssvQuery)}</td>
+          <td class="font-medium text-slate-800">${escapeHtml(st.full_name)}</td>
+          <td>
+            <span class="px-2.5 py-0.5 rounded-md bg-[#eef3fb] text-[#20328f] text-xs font-semibold">${escapeHtml(st.class_code)}</span>
           </td>
-          <td class="py-3 px-4">
+          <td class="text-center">
             ${
               enrolled
-                ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Đã có Face ID</span>`
-                : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">Chưa có ảnh</span>`
+                ? `<span class="usth-status-ok">Đã có Face ID</span>`
+                : `<span class="usth-status-muted">Chưa có ảnh</span>`
             }
           </td>
-          <td class="py-3 px-4 text-right">
-            ${
-              enrolled
-                ? `<button type="button" class="btn-lock px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    locked
-                      ? "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
-                      : "bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100"
-                  }" data-sid="${st.student_id}" data-locked="${locked ? 1 : 0}">
-                    ${locked ? "Đang khóa (Bấm mở)" : "Đang mở (Bấm khóa)"}
-                  </button>`
-                : `<span class="text-xs text-slate-400">--</span>`
-            }
+          <td class="text-center">
+            <div class="inline-flex items-center justify-center gap-1.5">
+              ${lockBtnHtml}
+              ${deleteBtnHtml}
+            </div>
           </td>
         </tr>
       `;
@@ -436,7 +563,7 @@ function applyStudentSearchAndRender() {
       const src = photoUrl(st.avatar_rel_path);
       openPhotoModal({
         title: `${st.full_name} (${st.student_id})`,
-        meta: `Lớp: ${st.class_code} • Hồ sơ gốc đã lưu`,
+        meta: `Lớp: ${st.class_code} • STT lớp: #${st._importStt} • Hồ sơ gốc đã lưu`,
         refSrc: src,
         checkinSrc: src,
       });
@@ -447,17 +574,68 @@ function applyStudentSearchAndRender() {
     btn.addEventListener("click", async () => {
       const sid = btn.dataset.sid;
       const nextLocked = btn.dataset.locked !== "1";
-      await teacherFetch(`/api/teacher/students/${sid}/lock`, {
+      await teacherFetch(`/api/teacher/students/${encodeURIComponent(sid)}/lock`, {
         method: "POST",
         body: JSON.stringify({ locked: nextLocked }),
       });
       loadDashboard();
     });
   });
+
+  tbody.querySelectorAll(".btn-delete-student").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const sid = btn.dataset.sid;
+      const name = btn.dataset.name || sid;
+      if (!confirm(`Bạn có chắc muốn xóa sinh viên ${name} (${sid}) khỏi danh sách lớp?`)) {
+        return;
+      }
+      const res = await teacherFetch(`/api/teacher/students/${encodeURIComponent(sid)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        selectedStudentIds.delete(sid);
+        showRosterToast(`Đã xóa sinh viên ${name} (${sid}).`);
+        loadDashboard();
+      } else {
+        const err = await parseTeacherJson(res).catch(() => ({}));
+        showRosterToast(err.detail || "Không thể xóa sinh viên.", true);
+      }
+    });
+  });
 }
+
+document.getElementById("quick-mssv-input")?.addEventListener("input", applyStudentSearchAndRender);
+document.getElementById("btn-clear-mssv")?.addEventListener("click", () => {
+  const inp = document.getElementById("quick-mssv-input");
+  if (inp) {
+    inp.value = "";
+    inp.focus();
+  }
+  applyStudentSearchAndRender();
+});
 
 document.getElementById("search-student-input").addEventListener("input", applyStudentSearchAndRender);
 document.getElementById("filter-class-select").addEventListener("change", applyStudentSearchAndRender);
+
+document.getElementById("btn-delete-selected")?.addEventListener("click", async () => {
+  const ids = Array.from(selectedStudentIds);
+  if (!ids.length) return;
+  if (!confirm(`Bạn có chắc muốn xóa ${ids.length} sinh viên đã chọn khỏi danh sách?`)) {
+    return;
+  }
+  const res = await teacherFetch("/api/teacher/students/bulk-delete", {
+    method: "POST",
+    body: JSON.stringify({ student_ids: ids }),
+  });
+  if (res.ok) {
+    selectedStudentIds.clear();
+    showRosterToast(`Đã xóa ${ids.length} sinh viên đã chọn.`);
+    loadDashboard();
+  } else {
+    const err = await parseTeacherJson(res).catch(() => ({}));
+    showRosterToast(err.detail || "Không thể xóa hàng loạt.", true);
+  }
+});
 
 document.getElementById("chk-select-all").addEventListener("change", (e) => {
   const filtered = getFilteredStudents();
@@ -483,9 +661,10 @@ async function triggerPortableExport(format) {
   btn.textContent = "Đang xuất...";
 
   try {
+    const visibleIds = getFilteredStudents().map((st) => st.student_id);
     const payload = {
       format,
-      student_ids: selectedStudentIds.size > 0 ? Array.from(selectedStudentIds) : null,
+      student_ids: selectedStudentIds.size > 0 ? Array.from(selectedStudentIds) : visibleIds,
       class_filter: document.getElementById("filter-class-select").value || "ALL",
       search_query: document.getElementById("search-student-input").value.trim() || null,
     };
@@ -627,16 +806,16 @@ document.getElementById("btn-download-template").addEventListener("click", () =>
 // -------------------------
 document.getElementById("btn-mode-checkin").addEventListener("click", () => {
   activeQrMode = "checkin";
-  document.getElementById("btn-mode-checkin").className = "py-2 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition";
-  document.getElementById("btn-mode-enroll").className = "py-2 px-2 rounded-lg text-slate-500 hover:text-slate-800 transition";
+  document.getElementById("btn-mode-checkin").className = "py-2 px-3 rounded-full bg-[#20328f] text-white shadow-sm transition";
+  document.getElementById("btn-mode-enroll").className = "py-2 px-3 rounded-full text-slate-600 hover:text-[#20328f] transition";
   document.getElementById("panel-qr-checkin").classList.remove("hidden");
   document.getElementById("panel-qr-enroll").classList.add("hidden");
 });
 
 document.getElementById("btn-mode-enroll").addEventListener("click", () => {
   activeQrMode = "enroll";
-  document.getElementById("btn-mode-enroll").className = "py-2 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition";
-  document.getElementById("btn-mode-checkin").className = "py-2 px-2 rounded-lg text-slate-500 hover:text-slate-800 transition";
+  document.getElementById("btn-mode-enroll").className = "py-2 px-3 rounded-full bg-[#20328f] text-white shadow-sm transition";
+  document.getElementById("btn-mode-checkin").className = "py-2 px-3 rounded-full text-slate-600 hover:text-[#20328f] transition";
   document.getElementById("panel-qr-enroll").classList.remove("hidden");
   document.getElementById("panel-qr-checkin").classList.add("hidden");
 });
@@ -733,18 +912,46 @@ document.getElementById("btn-save-wifi").addEventListener("click", async () => {
   loadDashboard();
 });
 
-document.getElementById("btn-add-student").addEventListener("click", async () => {
-  const sid = document.getElementById("new-sid").value.trim();
-  const name = document.getElementById("new-name").value.trim();
-  const cls = document.getElementById("new-class").value.trim() || "ICT-K23";
-  if (!sid || !name) return;
-  await teacherFetch("/api/teacher/students", {
+async function submitAddSingleStudent() {
+  const sidInput = document.getElementById("new-sid");
+  const nameInput = document.getElementById("new-name");
+  const clsInput = document.getElementById("new-class");
+  const sid = sidInput.value.trim().toUpperCase();
+  const name = nameInput.value.trim();
+  const cls = clsInput.value.trim().toUpperCase() || "ICT-K23";
+
+  if (!sid || !name) {
+    showRosterToast("Vui lòng nhập đầy đủ Mã sinh viên (MSSV) và Họ tên.", true);
+    if (!sid) sidInput.focus();
+    else nameInput.focus();
+    return;
+  }
+
+  const res = await teacherFetch("/api/teacher/students", {
     method: "POST",
     body: JSON.stringify({ student_id: sid, full_name: name, class_code: cls }),
   });
-  document.getElementById("new-sid").value = "";
-  document.getElementById("new-name").value = "";
+  if (!res.ok) {
+    const err = await parseTeacherJson(res).catch(() => ({}));
+    showRosterToast(err.detail || "Không thể thêm sinh viên.", true);
+    return;
+  }
+
+  sidInput.value = "";
+  nameInput.value = "";
+  sidInput.focus();
+  showRosterToast(`Đã lưu sinh viên ${name} (${sid}) vào lớp ${cls}.`);
   loadDashboard();
+}
+
+document.getElementById("btn-add-student").addEventListener("click", submitAddSingleStudent);
+["new-sid", "new-name", "new-class"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submitAddSingleStudent();
+    }
+  });
 });
 
 document.getElementById("btn-reset-today").addEventListener("click", async () => {
@@ -787,7 +994,10 @@ document.getElementById("btn-export-csv").addEventListener("click", async () => 
   btn.disabled = true;
   btn.textContent = "Đang xuất Excel...";
   try {
-    const resp = await teacherFetch("/api/teacher/attendance/export.xlsx");
+    const cls = document.getElementById("attendance-export-class")?.value || "ALL";
+    const resp = await teacherFetch(
+      `/api/teacher/attendance/export.xlsx?class_code=${encodeURIComponent(cls)}`
+    );
     if (!resp.ok) {
       const err = await parseTeacherJson(resp);
       throw new Error(err.detail || "Không thể xuất file Excel điểm danh.");

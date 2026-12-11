@@ -29,9 +29,9 @@ function showEnrollView(target) {
 
 function setPoseChipState(chipEl, state) {
   if (state === "done") {
-    chipEl.className = "py-1.5 px-2 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700";
+    chipEl.className = "py-1.5 px-2 rounded-lg border border-emerald-200 bg-[#e7f9ed] text-[#16a34a]";
   } else if (state === "active") {
-    chipEl.className = "py-1.5 px-2 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700";
+    chipEl.className = "py-1.5 px-2 rounded-lg border border-[#bfd0f2] bg-[#dce6f9] text-[#20328f]";
   } else {
     chipEl.className = "py-1.5 px-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-400";
   }
@@ -67,8 +67,8 @@ async function validateGate() {
       return;
     }
 
-    pill.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
-    dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+    pill.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#e7f9ed] text-[#16a34a] border border-emerald-200";
+    dot.className = "w-2 h-2 rounded-full bg-[#16a34a]";
     pillText.textContent = "Đang mở đăng ký";
     showEnrollView(formCard);
   } catch (err) {

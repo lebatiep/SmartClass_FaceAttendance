@@ -3,49 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cổng Giảng viên — SmartClass</title>
+  <title>Cổng Giảng viên — USTH ERP SmartClass</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
+<body class="min-h-screen bg-[#f7f9fc] text-slate-900">
 
   <!-- ================================================= -->
-  <!-- MÀN HÌNH ĐĂNG NHẬP GIẢNG VIÊN                     -->
+  <!-- MÀN HÌNH ĐĂNG NHẬP GIẢNG VIÊN CHUẨN USTH ERP      -->
   <!-- ================================================= -->
-  <section id="login-view" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-sm p-7">
-      <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center mb-4 shadow-sm">
-        <i data-lucide="shield-check" class="w-6 h-6"></i>
+  <section id="login-view" class="min-h-screen flex flex-col">
+    <!-- Topbar Navy USTH -->
+    <div class="usth-topbar hidden sm:block">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-end gap-5">
+        <a href="/">Trang chủ Sinh viên</a>
+        <a href="https://erp.usth.edu.vn" target="_blank" rel="noopener">ERP USTH</a>
+        <div class="flex items-center gap-1 pl-2 border-l border-white/25">
+          <span class="usth-lang-en">EN</span>
+          <span class="usth-lang-vi">VI</span>
+        </div>
       </div>
-      <h1 class="text-xl font-bold text-slate-900">Xác thực Giảng viên</h1>
-      <p class="text-sm text-slate-500 mt-1 mb-6">
-        Nhập mã PIN quản trị lớp học (mặc định demo: <strong class="text-slate-700">123456</strong>).
-      </p>
+    </div>
 
-      <div class="mb-4">
-        <label for="teacher-pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-          Mã PIN Quản trị
-        </label>
-        <input
-          id="teacher-pin-input"
-          type="password"
-          value="123456"
-          placeholder="••••••"
-          class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-blue-600"
-        />
+    <!-- Header trắng có Logo USTH -->
+    <div class="usth-navbar">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <svg class="h-10 w-auto" viewBox="0 0 136 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="2" y="43" font-family="'Be Vietnam Pro', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="-0.6" fill="#20328f">USTH</text>
+            <polygon points="90,8 104,18 104,26 90,16" fill="#e31e24" />
+            <polygon points="107,17 127,3 127,12 107,26" fill="#e31e24" />
+            <polygon points="107,29 124,17 124,25 114,32 114,40 107,44" fill="#20328f" />
+          </svg>
+          <div class="h-7 w-[1.5px] bg-[#e31e24]/80"></div>
+          <span class="text-xs sm:text-sm font-bold text-[#20328f] uppercase tracking-wide">SmartClass Management</span>
+        </div>
+        <a href="/" class="usth-btn-outline px-4 py-1.5 text-xs">Cổng Sinh viên</a>
       </div>
+    </div>
 
-      <div id="login-error" class="hidden rounded-xl p-3 text-sm mb-4 bg-red-50 border border-red-200 text-red-700"></div>
+    <!-- Khung Đăng nhập trung tâm với Banner lượn sóng Đỏ - Trắng đặc trưng USTH -->
+    <div class="flex-1 flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white rounded-2xl border border-[#dfe6f2] shadow-[0_12px_36px_rgba(25,38,112,0.08)] overflow-hidden">
+        <!-- Mini Hero Banner lấy cảm hứng từ Banner trang chủ ERP USTH -->
+        <div class="usth-banner px-7 pt-6 pb-10 relative">
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-amber-300 mb-1">University of Science and Technology of Hanoi</p>
+          <h1 class="text-xl font-extrabold text-white tracking-tight">Xác thực Giảng viên</h1>
+          <p class="text-xs text-blue-100 mt-1">Hệ thống Quản lý Điểm danh Sinh trắc học eKYC</p>
+          <!-- Đường lượn sóng Đỏ & Trắng đặc trưng Banner USTH -->
+          <svg class="absolute bottom-0 left-0 w-full h-6" viewBox="0 0 400 32" preserveAspectRatio="none">
+            <path d="M0,22 C130,34 260,4 400,12 L400,32 L0,32 Z" fill="#e31e24" />
+            <path d="M0,27 C140,35 270,14 400,22 L400,32 L0,32 Z" fill="#ffffff" />
+          </svg>
+        </div>
 
-      <button
-        id="btn-login"
-        type="button"
-        class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition"
-      >
-        Vào Bảng điều khiển
-      </button>
+        <div class="px-7 pb-7 pt-3">
+          <p class="text-sm text-slate-600 mb-5">
+            Nhập mã PIN quản trị lớp học (mặc định demo: <strong class="text-[#e31e24]">123456</strong>).
+          </p>
+
+          <div class="mb-4">
+            <label for="teacher-pin-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Mã PIN Quản trị
+            </label>
+            <input
+              id="teacher-pin-input"
+              type="password"
+              value="123456"
+              placeholder="••••••"
+              class="usth-input w-full h-11 px-3.5 text-base font-semibold"
+            />
+          </div>
+
+          <div id="login-error" class="hidden rounded-xl p-3 text-sm mb-4 bg-red-50 border border-red-200 text-red-700"></div>
+
+          <button
+            id="btn-login"
+            type="button"
+            class="usth-btn-primary w-full h-11 text-sm flex items-center justify-center gap-2"
+          >
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Vào Bảng điều khiển</span>
+          </button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -54,195 +97,320 @@
   <!-- ================================================= -->
   <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
 
-    <!-- Thanh điều hướng trên cùng rõ ràng, thoáng mắt -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+    <!-- TẦNG 1: Thanh Utility Navy đậm chuẩn ERP USTH (Desktop) -->
+    <div class="usth-topbar hidden md:block">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between">
+        <span id="teacher-ip-text" class="text-[11px] text-blue-100 font-medium">Cổng quản lý giảng viên USTH</span>
+        <div class="flex items-center gap-5">
+          <a href="/">Trang chủ SV</a>
+          <a href="https://usth.edu.vn" target="_blank" rel="noopener">Tin tức</a>
+          <a href="https://erp.usth.edu.vn" target="_blank" rel="noopener">ERP</a>
+          <a href="/teacher">HDSD eKYC</a>
+          <div class="flex items-center gap-1 pl-2 border-l border-white/25">
+            <span class="usth-lang-en">EN</span>
+            <span class="usth-lang-vi">VI</span>
           </div>
-          <div>
-            <h1 id="dash-campus-title" class="text-sm font-bold text-slate-900 leading-tight">SmartClass</h1>
-            <p id="teacher-ip-text" class="text-xs text-slate-500">Cổng quản lý giảng viên</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TẦNG 2: Thanh Header trắng chuẩn ERP USTH -->
+    <header class="usth-navbar sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <!-- Logo USTH & Tên Lớp học -->
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="/teacher" class="shrink-0 flex items-center" aria-label="USTH Teacher Portal">
+            <svg class="h-10 w-auto" viewBox="0 0 136 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <text x="2" y="43" font-family="'Be Vietnam Pro', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="-0.6" fill="#20328f">USTH</text>
+              <polygon points="90,8 104,18 104,26 90,16" fill="#e31e24" />
+              <polygon points="107,17 127,3 127,12 107,26" fill="#e31e24" />
+              <polygon points="107,29 124,17 124,25 114,32 114,40 107,44" fill="#20328f" />
+            </svg>
+          </a>
+          <div class="hidden xl:block h-7 w-[1.5px] bg-[#e31e24]/80"></div>
+          <div class="hidden xl:block min-w-0">
+            <h1 id="dash-campus-title" class="text-xs sm:text-sm font-bold text-[#20328f] leading-tight truncate max-w-[200px]">SmartClass</h1>
+            <p class="text-[11px] text-slate-500 whitespace-nowrap">Quản lý Điểm danh Học phần</p>
           </div>
         </div>
 
-        <!-- 3 Phân khu chức năng tách bạch (Progressive Disclosure) -->
-        <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
-          <button type="button" data-nav="live" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5">
-            <i data-lucide="activity" class="w-4 h-4 text-blue-600"></i>
+        <!-- Menu ngang gạch chân USTH Navy (Desktop) -->
+        <nav class="hidden md:flex items-center h-16 gap-1">
+          <button type="button" data-nav="live" class="nav-tab usth-nav-item active">
+            <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
             <span>Điểm danh Hôm nay</span>
           </button>
-          <button type="button" data-nav="roster" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <button type="button" data-nav="roster" class="nav-tab usth-nav-item">
             <i data-lucide="users" class="w-4 h-4"></i>
             <span>Danh sách Sinh viên</span>
           </button>
-          <button type="button" data-nav="settings" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <button type="button" data-nav="settings" class="nav-tab usth-nav-item">
             <i data-lucide="wifi" class="w-4 h-4"></i>
             <span>Mạng Wi-Fi Trường</span>
           </button>
         </nav>
 
-        <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 px-3 py-2 rounded-lg hover:bg-slate-100 transition">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">Đăng xuất</span>
-        </button>
+        <!-- Cụm Chuông thông báo vàng + Avatar + Nút Đăng xuất / Hamburger Mobile -->
+        <div class="flex items-center gap-2.5 sm:gap-3">
+          <!-- Chuông vàng có số badge xanh Navy giống hệt ERP USTH -->
+          <div class="relative flex items-center justify-center w-8 h-8" title="Thông báo hệ thống">
+            <svg class="w-5 h-5 text-[#fbbd08]" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+            </svg>
+            <span id="nav-bell-badge" class="absolute -top-0.5 -right-0.5 min-w-[17px] h-4 px-1 rounded-full bg-[#20328f] text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          </div>
+
+          <!-- Avatar Giảng viên tròn viền xanh -->
+          <div class="w-9 h-9 rounded-full bg-[#dce6f9] border-2 border-[#bfd0f2] text-[#20328f] flex items-center justify-center font-extrabold text-xs shrink-0">
+            GV
+          </div>
+
+          <!-- Nút Đăng xuất Pill viền Navy trên Desktop -->
+          <button id="btn-logout" type="button" class="hidden md:inline-flex usth-btn-outline items-center gap-1.5 text-xs px-4 py-1.5 whitespace-nowrap shrink-0">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Đăng xuất</span>
+          </button>
+
+          <!-- Nút Hamburger tròn viền Navy trên Mobile giống hệt giao diện di động USTH -->
+          <button id="btn-open-mobile-menu" type="button" class="md:hidden usth-circle-btn" aria-label="Mở menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+    <!-- DRAWER MENU DI ĐỘNG CHUẨN GIAO DIỆN MOBILE USTH -->
+    <div id="mobile-menu-drawer" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex justify-end">
+      <div class="w-full max-w-xs bg-white h-full rounded-l-2xl shadow-2xl p-5 flex flex-col justify-between overflow-y-auto">
+        <div>
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-[#dce6f9] border-2 border-[#bfd0f2] text-[#20328f] flex items-center justify-center font-extrabold text-sm shrink-0">
+                GV
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">Giảng viên USTH</p>
+                <p class="text-xs text-slate-500">lecturer@usth.edu.vn</p>
+              </div>
+            </div>
+            <button id="btn-close-mobile-menu" type="button" class="usth-circle-btn shrink-0" aria-label="Đóng menu">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button id="btn-mobile-logout" type="button" class="usth-btn-outline w-full h-10 text-sm mb-5">
+            Đăng xuất
+          </button>
+
+          <div class="divide-y divide-dashed divide-slate-200 border-y border-slate-200 text-sm font-bold text-slate-800">
+            <button type="button" data-mobile-nav="live" class="w-full py-3.5 flex items-center justify-between hover:text-[#20328f]">
+              <span>Điểm danh Hôm nay</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#20328f]"></i>
+            </button>
+            <button type="button" data-mobile-nav="roster" class="w-full py-3.5 flex items-center justify-between hover:text-[#20328f]">
+              <span>Danh sách Sinh viên</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#20328f]"></i>
+            </button>
+            <button type="button" data-mobile-nav="settings" class="w-full py-3.5 flex items-center justify-between hover:text-[#20328f]">
+              <span>Mạng Wi-Fi Trường</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-[#20328f]"></i>
+            </button>
+          </div>
+
+          <div class="mt-5 space-y-3">
+            <div class="inline-flex items-center border border-slate-200 rounded overflow-hidden">
+              <span class="usth-lang-en">EN</span>
+              <span class="usth-lang-vi">VI</span>
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-slate-700">
+              <a href="/" class="hover:text-[#20328f]">Trang chủ SV</a>
+              <a href="https://erp.usth.edu.vn" target="_blank" rel="noopener" class="hover:text-[#20328f]">ERP USTH</a>
+              <a href="https://usth.edu.vn" target="_blank" rel="noopener" class="hover:text-[#20328f]">Tin tức</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 pb-10 flex-1">
+      <!-- Breadcrumb chuẩn ERP USTH -->
+      <nav class="flex items-center gap-2 text-xs sm:text-[13px] text-slate-500 mb-4" aria-label="Breadcrumb">
+        <a href="/teacher" class="hover:text-[#20328f]">Trang chủ</a>
+        <span>/</span>
+        <span>Học tập</span>
+        <span>/</span>
+        <span id="breadcrumb-current" class="font-semibold text-[#20328f]">Điểm danh Hôm nay</span>
+      </nav>
 
       <!-- ========================================================= -->
       <!-- PHÂN KHU 1: ĐIỂM DANH HÔM NAY (MÀN HÌNH HÀNG NGÀY)         -->
       <!-- ========================================================= -->
       <section id="section-live" class="space-y-6">
+        <!-- Folder Tab kiểu Thời khóa biểu USTH -->
+        <div class="usth-folder-bar">
+          <div class="usth-folder-tab">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <span>Phiên điểm danh trực tiếp</span>
+          </div>
+        </div>
 
-        <!-- 4 Thẻ chỉ số tóm tắt trực quan (gồm Phòng chờ Ticketbox) -->
+        <!-- 4 Thẻ chỉ số tóm tắt trực quan chuẩn tone USTH -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+          <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-sm p-4 flex items-center justify-between">
             <div>
-              <p class="text-xs font-medium text-slate-500">Đã có mặt hôm nay (<span id="today-label">--</span>)</p>
-              <p id="kpi-present" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+              <p class="text-xs font-medium text-slate-500">Đã có mặt (<span id="today-label" class="text-[#e31e24] font-semibold">--</span>)</p>
+              <p id="kpi-present" class="text-2xl font-extrabold text-[#20328f] mt-1">0</p>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div class="w-11 h-11 rounded-xl bg-[#e7f9ed] text-[#16a34a] flex items-center justify-center shrink-0">
               <i data-lucide="user-check" class="w-5 h-5"></i>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+          <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-sm p-4 flex items-center justify-between">
             <div>
-              <p class="text-xs font-medium text-slate-500">Sinh viên đã có Face ID</p>
-              <p id="kpi-enrolled" class="text-2xl font-bold text-slate-900 mt-1">0 / 0</p>
+              <p class="text-xs font-medium text-slate-500">Hồ sơ đã có Face ID</p>
+              <p id="kpi-enrolled" class="text-2xl font-extrabold text-slate-900 mt-1">0 / 0</p>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div class="w-11 h-11 rounded-xl bg-[#dce6f9] text-[#20328f] flex items-center justify-center shrink-0">
               <i data-lucide="scan-face" class="w-5 h-5"></i>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-2">
+          <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-sm p-4 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <p class="text-xs font-medium text-slate-500">Phòng chờ Ticketbox</p>
+              <p class="text-xs font-medium text-slate-500">Điều phối Phòng chờ</p>
               <p id="kpi-queue-text" class="text-sm font-bold text-slate-900 mt-1">0 / 15 luồng &bull; 0 chờ</p>
               <button
                 id="btn-toggle-crowd-sim"
                 type="button"
-                class="mt-1.5 text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline"
+                class="mt-1.5 text-[11px] font-semibold text-[#20328f] hover:underline"
               >
                 + Giả lập 60 SV xếp hàng
               </button>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
               <i data-lucide="ticket" class="w-5 h-5"></i>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-            <div class="min-w-0 pr-2">
-              <p class="text-xs font-medium text-slate-500">Ràng buộc Wi-Fi Trường</p>
-              <p id="kpi-wifi" class="text-sm font-bold text-slate-900 mt-1.5 truncate">Đang kiểm tra...</p>
+          <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-sm p-4 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-slate-500">Ràng buộc Wi-Fi USTH</p>
+              <p id="kpi-wifi" class="text-xs sm:text-[13px] font-bold text-[#20328f] mt-1.5 break-words leading-snug">Đang kiểm tra...</p>
             </div>
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-[#eef2fc] text-[#20328f] flex items-center justify-center shrink-0">
               <i data-lucide="shield" class="w-5 h-5"></i>
             </div>
           </div>
         </div>
 
-        <!-- Lưới 12 cột: Bên trái Mã QR gọn (4 cột), Bên phải Ảnh Điểm danh Realtime (8 cột) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Lưới 12 cột kiểu Khung đôi Thời khóa biểu USTH: Trái Mã QR (4 cột) | Phải Bảng Thông tin chi tiết (8 cột) -->
+        <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-[0_6px_24px_rgba(25,38,112,0.05)] overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
 
-          <!-- Cột QR Máy chiếu -->
-          <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5">
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm font-bold text-slate-900">Mã QR cho Sinh viên quét</h2>
-              <button id="btn-fullscreen-qr" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg transition" title="Phóng lớn lên màn chiếu">
-                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-                <span>Phóng to</span>
-              </button>
-            </div>
-
-            <!-- Chuyển 2 loại QR -->
-            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-4 text-xs font-semibold">
-              <button id="btn-mode-checkin" type="button" class="py-2 px-2 rounded-lg bg-white text-slate-900 shadow-sm transition">
-                Điểm danh hàng ngày
-              </button>
-              <button id="btn-mode-enroll" type="button" class="py-2 px-2 rounded-lg text-slate-500 hover:text-slate-800 transition">
-                Đăng ký mặt buổi đầu
-              </button>
-            </div>
-
-            <!-- Panel QR Điểm danh -->
-            <div id="panel-qr-checkin" class="text-center">
-              <div id="qr-checkin-box" class="qr-render-box w-48 h-48 mx-auto p-3 bg-white border border-slate-200 rounded-2xl shadow-sm"></div>
-              <p class="text-xs text-slate-600 mt-3 leading-relaxed">
-                Sinh viên bắt Wi-Fi trường và quét mã này để vào thẳng màn hình <strong>Điểm danh</strong>.
-              </p>
-              <p id="url-checkin-text" class="text-[11px] text-slate-400 mt-1.5 break-all select-all"></p>
-            </div>
-
-            <!-- Panel QR Đăng ký Buổi đầu -->
-            <div id="panel-qr-enroll" class="hidden text-center">
-              <div class="mb-2">
-                <span id="enroll-gate-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
-                  Đang mở cổng buổi đầu
-                </span>
-              </div>
-              <div id="qr-enroll-box" class="qr-render-box w-48 h-48 mx-auto p-3 bg-white border border-slate-200 rounded-2xl shadow-sm transition"></div>
-              <p class="text-xs text-slate-600 mt-3 leading-relaxed">
-                Chỉ mở ở buổi học đầu nếu muốn sinh viên tự quét 3 góc mặt. Xong buổi hãy đóng lại.
-              </p>
-              <div class="flex items-center justify-center gap-2 mt-3">
-                <button id="btn-toggle-enroll-gate" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
-                  Đóng cổng
-                </button>
-                <button id="btn-rotate-enroll-qr" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                  Đổi mã QR mới
+            <!-- Cột trái: Mã QR Máy chiếu (Nền trắng sạch sẽ giống cột Lịch tháng USTH) -->
+            <div class="lg:col-span-4 p-6 border-b lg:border-b-0 lg:border-r border-[#e5ecf6]">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-bold text-slate-900">Mã QR Điểm danh</h2>
+                <button id="btn-fullscreen-qr" type="button" class="usth-btn-outline inline-flex items-center gap-1.5 text-xs px-3.5 py-1.5" title="Phóng lớn lên màn chiếu hội trường">
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                  <span>Phóng to</span>
                 </button>
               </div>
-              <p id="url-enroll-text" class="text-[11px] text-slate-400 mt-2 break-all select-all"></p>
-            </div>
-          </div>
 
-          <!-- Cột Danh sách & Ảnh Sinh viên Điểm danh Hôm nay -->
-          <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 overflow-hidden">
-            <div class="p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h2 class="text-base font-bold text-slate-900">Sinh viên điểm danh hôm nay</h2>
-                  <span id="checkin-counter" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">0 SV</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">
-                  Bấm vào cặp ảnh để phóng to đối chiếu <strong>Ảnh chụp hôm nay</strong> và <strong>Ảnh thẻ gốc</strong>.
+              <!-- Bộ chuyển chế độ QR -->
+              <div class="grid grid-cols-2 gap-1.5 bg-[#eef3fb] p-1 rounded-full mb-5 text-xs font-semibold">
+                <button id="btn-mode-checkin" type="button" class="py-2 px-3 rounded-full bg-[#20328f] text-white shadow-sm transition">
+                  Điểm danh hàng ngày
+                </button>
+                <button id="btn-mode-enroll" type="button" class="py-2 px-3 rounded-full text-slate-600 hover:text-[#20328f] transition">
+                  Đăng ký mặt đầu kỳ
+                </button>
+              </div>
+
+              <!-- Panel QR Điểm danh -->
+              <div id="panel-qr-checkin" class="text-center">
+                <div id="qr-checkin-box" class="qr-render-box w-52 h-52 mx-auto p-3.5 bg-white border-2 border-[#dce6f9] rounded-2xl shadow-sm"></div>
+                <p class="text-xs text-slate-600 mt-3.5 leading-relaxed">
+                  Sinh viên kết nối Wi-Fi trường và quét mã này để vào thẳng màn hình <strong class="text-[#20328f]">Điểm danh</strong>.
                 </p>
+                <p id="url-checkin-text" class="text-[11px] text-slate-400 mt-1.5 break-all select-all"></p>
               </div>
 
-              <div class="flex items-center gap-2">
-                <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                  <span>Xuất Excel điểm danh</span>
-                </button>
-                <button id="btn-reset-today" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 border border-red-200 transition" title="Xóa danh sách điểm danh hôm nay để test lại">
-                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                  <span>Xóa lượt hôm nay</span>
-                </button>
+              <!-- Panel QR Đăng ký Buổi đầu -->
+              <div id="panel-qr-enroll" class="hidden text-center">
+                <div class="mb-2.5">
+                  <span id="enroll-gate-badge" class="usth-status-ok">
+                    Đang mở cổng buổi đầu
+                  </span>
+                </div>
+                <div id="qr-enroll-box" class="qr-render-box w-52 h-52 mx-auto p-3.5 bg-white border-2 border-[#dce6f9] rounded-2xl shadow-sm transition"></div>
+                <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                  Chỉ mở ở buổi học đầu nếu muốn sinh viên tự quét 3 góc mặt. Xong buổi hãy đóng lại.
+                </p>
+                <div class="flex items-center justify-center gap-2 mt-3.5">
+                  <button id="btn-toggle-enroll-gate" type="button" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#e31e24] text-white hover:bg-red-700 transition">
+                    Đóng cổng
+                  </button>
+                  <button id="btn-rotate-enroll-qr" type="button" class="usth-btn-outline px-3.5 py-1.5 text-xs">
+                    Đổi mã QR mới
+                  </button>
+                </div>
+                <p id="url-enroll-text" class="text-[11px] text-slate-400 mt-2 break-all select-all"></p>
               </div>
             </div>
 
-            <div class="overflow-x-auto max-h-[480px] clean-scroll">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 sticky top-0 z-10">
-                    <th class="py-3 px-4">Ảnh Hôm nay / Ảnh Gốc</th>
-                    <th class="py-3 px-4">Sinh viên</th>
-                    <th class="py-3 px-4">Độ tin cậy</th>
-                    <th class="py-3 px-4">Độ khớp mặt</th>
-                    <th class="py-3 px-4 text-right">Giờ ghi nhận</th>
-                  </tr>
-                </thead>
-                <tbody id="attendance-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
-              </table>
+            <!-- Cột phải: Khung nền xanh nhạt "Thông tin chi tiết" giống Thời khóa biểu & Bảng chuẩn USTH -->
+            <div class="lg:col-span-8 bg-[#f1f5fc] p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <div class="flex items-center gap-2.5">
+                    <h2 class="text-base font-bold text-slate-900">Thông tin chi tiết điểm danh hôm nay</h2>
+                    <span id="checkin-counter" class="usth-status-ok">0 SV</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    Bấm vào cặp ảnh để phóng to đối chiếu <strong>Ảnh chụp hôm nay</strong> và <strong>Ảnh thẻ gốc</strong>.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <select
+                    id="attendance-export-class"
+                    class="usth-input h-9 px-3 text-xs font-semibold text-[#20328f]"
+                    title="Chọn lớp khi xuất Excel điểm danh (giữ đúng thứ tự import)"
+                  >
+                    <option value="ALL">Tất cả lớp (thứ tự import)</option>
+                  </select>
+                  <button id="btn-export-csv" type="button" class="usth-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs" title="Xuất danh sách điểm danh theo đúng thứ tự sinh viên đã import">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Xuất Excel điểm danh</span>
+                  </button>
+                  <button id="btn-reset-today" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-white text-[#e31e24] hover:bg-red-50 border border-[#e31e24]/50 transition" title="Xóa danh sách điểm danh hôm nay để kiểm thử lại">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Xóa lượt hôm nay</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="usth-table-wrap shadow-sm">
+                <div class="overflow-x-auto max-h-[470px] clean-scroll">
+                  <table class="usth-table">
+                    <thead class="sticky top-0 z-10">
+                      <tr>
+                        <th>Ảnh Hôm nay / Ảnh Gốc</th>
+                        <th>Sinh viên</th>
+                        <th>Độ tin cậy</th>
+                        <th>Độ khớp mặt</th>
+                        <th class="text-right">Giờ ghi nhận</th>
+                      </tr>
+                    </thead>
+                    <tbody id="attendance-tbody" class="text-sm bg-white"></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
+
           </div>
-
         </div>
       </section>
 
@@ -250,244 +418,358 @@
       <!-- PHÂN KHU 2: DANH SÁCH SINH VIÊN, BULK IMPORT & CHUYỂN LỚP -->
       <!-- ========================================================= -->
       <section id="section-roster" class="hidden space-y-5">
+        <!-- Folder Tab -->
+        <div class="usth-folder-bar">
+          <div class="usth-folder-tab">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Quản lý hồ sơ Face ID</span>
+          </div>
+        </div>
 
-        <!-- Thanh tác vụ chính của Danh sách lớp -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-5">
-          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+        <!-- Tiêu đề kiểu "Thông tin học phí: <Đỏ>" + Hàng nút Pill chuẩn USTH -->
+        <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 class="text-base font-bold text-slate-900">
-                Hồ sơ Sinh viên &amp; Face ID (<span id="roster-count">0</span>)
+              <h2 class="text-lg font-bold text-slate-900">
+                Danh sách hồ sơ sinh viên: <span class="text-[#e31e24]"><span id="roster-count">0</span> SV</span>
               </h2>
               <p class="text-xs text-slate-500 mt-0.5">
-                Tìm kiếm, tải lên hàng trăm ảnh thẻ/Excel một lần hoặc tích chọn sinh viên để xuất sang lớp học khác.
+                Tìm kiếm, tải lên hàng loạt Excel/Ảnh thẻ hoặc chọn sinh viên để đóng gói sang lớp học phần khác.
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-open-bulk-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
-                <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="btn-delete-selected" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#e31e24] hover:bg-red-700 text-white shadow-sm transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span id="btn-delete-selected-label">Xóa đã chọn</span>
+              </button>
+              <button id="btn-open-bulk-modal" type="button" class="usth-btn-primary inline-flex items-center gap-1.5 px-4 py-2.5 text-xs">
+                <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>Nhập hàng loạt (Excel / Ảnh thẻ)</span>
               </button>
-              <button id="btn-export-pack-zip" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition" title="Đóng gói Excel + Ảnh gốc + Vector Face ID mang sang lớp khác">
-                <i data-lucide="package" class="w-4 h-4"></i>
+              <button id="btn-export-pack-zip" type="button" class="usth-btn-outline inline-flex items-center gap-1.5 px-4 py-2 text-xs" title="Đóng gói Excel + Ảnh gốc + Vector Face ID mang sang lớp khác">
+                <i data-lucide="package" class="w-3.5 h-3.5"></i>
                 <span>Xuất Gói chuyển lớp (.zip)</span>
               </button>
-              <button id="btn-export-roster-xlsx" type="button" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <button id="btn-export-roster-xlsx" type="button" class="usth-btn-outline inline-flex items-center gap-1.5 px-4 py-2 text-xs">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                 <span>Xuất Excel (.xlsx)</span>
               </button>
             </div>
           </div>
 
-          <!-- Hàng Tìm kiếm + Lọc lớp + Thông báo số lượng chọn -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-            <div class="md:col-span-6 relative">
+          <!-- Hàng "Bộ lọc" + Tìm nhanh theo Mã sinh viên (MSSV) chuẩn ERP USTH -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <span class="text-xs font-bold text-slate-800 mr-1">Bộ lọc</span>
+
+            <div class="w-full sm:w-48">
+              <select
+                id="filter-class-select"
+                class="usth-input w-full h-10 px-3 text-xs sm:text-sm font-medium"
+              >
+                <option value="ALL">Lớp: Tất cả</option>
+              </select>
+            </div>
+
+            <!-- Ô Tìm kiếm nhanh chuyên biệt theo Mã sinh viên (MSSV) -->
+            <div class="relative w-full sm:w-64">
+              <i data-lucide="scan-search" class="w-4 h-4 text-[#20328f] absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="quick-mssv-input"
+                type="text"
+                placeholder="Tìm nhanh Mã SV..."
+                class="usth-input w-full h-10 pl-10 pr-8 text-xs sm:text-sm font-bold text-[#20328f] uppercase placeholder:font-normal placeholder:normal-case placeholder:text-slate-400"
+              />
+              <button
+                id="btn-clear-mssv"
+                type="button"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold"
+                title="Xóa mã tìm nhanh"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div class="relative flex-1 min-w-[200px]">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
               <input
                 id="search-student-input"
                 type="text"
-                placeholder="Tìm theo tên sinh viên (có dấu/không dấu) hoặc MSSV..."
-                class="w-full h-10 pl-10 pr-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                placeholder="Tìm theo họ tên sinh viên (có dấu/không dấu)..."
+                class="usth-input w-full h-10 pl-10 pr-3.5 text-xs sm:text-sm"
               />
             </div>
 
-            <div class="md:col-span-3">
-              <select
-                id="filter-class-select"
-                class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600"
-              >
-                <option value="ALL">Tất cả các lớp</option>
-              </select>
-            </div>
-
-            <div class="md:col-span-3 flex items-center justify-end gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2 text-xs text-slate-500 ml-auto">
               <span id="selection-summary">Xuất toàn bộ danh sách lọc</span>
-              <button id="btn-clear-selection" type="button" class="hidden text-blue-600 font-semibold hover:underline">
+              <button id="btn-clear-selection" type="button" class="hidden text-[#20328f] font-bold hover:underline">
                 Bỏ chọn
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- Bảng danh sách lớp rộng rãi -->
-        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
           <!-- Hàng thêm nhanh 1 sinh viên lẻ -->
-          <div class="px-5 py-3 bg-slate-50/70 border-b border-slate-200 flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold text-slate-500 mr-1">Thêm lẻ nhanh:</span>
-            <input id="new-sid" type="text" placeholder="MSSV (VD: 23BA14900)" class="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs uppercase w-40 focus:outline-none focus:ring-2 focus:ring-blue-600" />
-            <input id="new-name" type="text" placeholder="Họ và tên sinh viên" class="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs flex-1 min-w-[180px] focus:outline-none focus:ring-2 focus:ring-blue-600" />
-            <input id="new-class" type="text" value="ICT-K23" placeholder="Mã lớp" class="h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs uppercase w-28 focus:outline-none focus:ring-2 focus:ring-blue-600" />
-            <button id="btn-add-student" type="button" class="h-9 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-              + Thêm vào danh sách
+          <div class="p-3.5 rounded-xl bg-[#eef3fb] border border-[#d9e4f5] flex flex-wrap items-center gap-2.5">
+            <span class="text-xs font-bold text-[#20328f] mr-1">Thêm sinh viên:</span>
+            <input id="new-sid" type="text" placeholder="Mã SV (VD: 23BA14900)" class="usth-input h-9 px-3 text-xs font-semibold uppercase w-44" />
+            <input id="new-name" type="text" placeholder="Họ và tên sinh viên" class="usth-input h-9 px-3 text-xs flex-1 min-w-[180px]" />
+            <input id="new-class" type="text" value="ICT-K23" placeholder="Mã lớp" class="usth-input h-9 px-3 text-xs font-semibold uppercase w-28" />
+            <button id="btn-add-student" type="button" class="usth-btn-primary h-9 px-4 text-xs inline-flex items-center gap-1">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>Thêm sinh viên</span>
             </button>
           </div>
 
-          <div class="overflow-x-auto max-h-[520px] clean-scroll">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 sticky top-0 z-10">
-                  <th class="py-3 px-4 w-10">
-                    <input id="chk-select-all" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600" title="Chọn tất cả kết quả đang lọc" />
-                  </th>
-                  <th class="py-3 px-4 w-20">Ảnh gốc</th>
-                  <th class="py-3 px-4">Mã SV</th>
-                  <th class="py-3 px-4">Họ và tên</th>
-                  <th class="py-3 px-4">Lớp</th>
-                  <th class="py-3 px-4">Trạng thái Face ID</th>
-                  <th class="py-3 px-4 text-right">Khóa bảo vệ hồ sơ</th>
-                </tr>
-              </thead>
-              <tbody id="students-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
-            </table>
+          <div id="roster-toast" class="hidden rounded-xl px-4 py-2.5 text-xs font-semibold bg-[#e7f9ed] border border-emerald-200 text-[#16a34a]"></div>
+
+          <!-- Bảng danh sách lớp chuẩn USTH ERP (Hiển thị đúng STT thứ tự import + Nút Khóa/Xóa) -->
+          <div class="usth-table-wrap">
+            <div class="overflow-x-auto max-h-[520px] clean-scroll">
+              <table class="usth-table">
+                <thead class="sticky top-0 z-10">
+                  <tr>
+                    <th class="w-11 text-center">
+                      <input id="chk-select-all" type="checkbox" class="w-4 h-4 rounded border-slate-400 text-[#20328f]" title="Chọn tất cả kết quả đang lọc" />
+                    </th>
+                    <th class="w-14 text-center">STT</th>
+                    <th class="w-20">Ảnh gốc</th>
+                    <th>Mã sinh viên</th>
+                    <th>Họ và tên</th>
+                    <th>Mã lớp</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-center">Hành động</th>
+                  </tr>
+                </thead>
+                <tbody id="students-tbody" class="text-sm bg-white"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- ========================================================= -->
-      <!-- PHÂN KHU 3: CÀI ĐẶT MẠNG WI-FI TRƯỜNG (GỌN & DỄ HIỂU)     -->
+      <!-- PHÂN KHU 3: CÀI ĐẶT MẠNG WI-FI TRƯỜNG                     -->
       <!-- ========================================================= -->
-      <section id="section-settings" class="hidden max-w-xl mx-auto">
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
-          <div>
-            <h2 class="text-base font-bold text-slate-900">Thiết lập Mạng Wi-Fi Trường</h2>
-            <p class="text-xs text-slate-500 mt-1">
-              Đảm bảo sinh viên phải có mặt tại trường và kết nối vào Wi-Fi của trường mới quét điểm danh được.
-            </p>
+      <section id="section-settings" class="hidden space-y-5">
+        <div class="usth-folder-bar">
+          <div class="usth-folder-tab">
+            <i data-lucide="wifi" class="w-4 h-4"></i>
+            <span>Cấu hình mạng khuôn viên USTH</span>
           </div>
+        </div>
 
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-            <p class="text-xs text-slate-500">Trạng thái mạng đang áp dụng</p>
-            <p id="dash-wifi-summary" class="text-sm font-bold text-slate-900 mt-1">--</p>
-          </div>
-
-          <div>
-            <label for="cfg-campus-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-              Tên Lớp học / Cổng điểm danh hiển thị trên điện thoại
-            </label>
-            <input
-              id="cfg-campus-name"
-              type="text"
-              value="Điểm danh Khuôn viên Trường"
-              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-            />
-          </div>
-
-          <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 transition">
-            <input id="cfg-require-wifi" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded text-blue-600" />
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-[#dfe6f2] shadow-sm overflow-hidden">
+          <div class="h-1.5 w-full bg-gradient-to-r from-[#20328f] to-[#e31e24]"></div>
+          <div class="p-6 space-y-5">
             <div>
-              <span class="block text-sm font-semibold text-slate-900">Bắt buộc kết nối đúng Wi-Fi trường</span>
-              <span class="block text-xs text-slate-500 mt-0.5">Tự động chặn sinh viên dùng mạng 4G/5G hoặc Wi-Fi ở nhà điểm danh từ xa.</span>
+              <h2 class="text-lg font-bold text-slate-900">Thiết lập Mạng Wi-Fi Trường</h2>
+              <p class="text-xs text-slate-500 mt-1">
+                Đảm bảo sinh viên phải có mặt tại giảng đường USTH và kết nối đúng Wi-Fi khuôn viên mới quét điểm danh được.
+              </p>
             </div>
-          </label>
 
-          <!-- Ẩn tùy chọn CIDR & điều tiết luồng nâng cao để giao diện không bị rối -->
-          <details class="text-xs text-slate-600 border border-slate-200 rounded-xl p-3.5">
-            <summary class="font-semibold cursor-pointer select-none text-slate-700">
-              Tùy chọn nâng cao (Dải IP CIDR &amp; Giới hạn luồng Phòng chờ Ticketbox)
-            </summary>
-            <div class="mt-3 space-y-3">
+            <div class="usth-tint-panel border border-[#d5dfef]">
+              <p class="text-xs font-medium text-slate-500">Trạng thái dải mạng đang áp dụng</p>
+              <p id="dash-wifi-summary" class="text-sm font-bold text-[#20328f] mt-1">--</p>
+            </div>
+
+            <div>
+              <label for="cfg-campus-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Tên Học phần / Cổng điểm danh hiển thị trên điện thoại
+              </label>
+              <input
+                id="cfg-campus-name"
+                type="text"
+                value="Điểm danh Khuôn viên Trường"
+                class="usth-input w-full h-11 px-3.5 text-sm font-medium"
+              />
+            </div>
+
+            <label class="flex items-start gap-3 p-4 rounded-xl border border-[#dfe6f2] cursor-pointer hover:bg-[#f7f9fe] transition">
+              <input id="cfg-require-wifi" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded text-[#20328f]" />
               <div>
-                <label for="cfg-custom-cidr" class="block text-slate-500 mb-1">
-                  Dải IP CIDR Wi-Fi trường (Để trống = Tự động nhận theo mạng máy này):
-                </label>
-                <input
-                  id="cfg-custom-cidr"
-                  type="text"
-                  placeholder="Ví dụ: 115.78.12.0/24"
-                  class="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm"
-                />
+                <span class="block text-sm font-bold text-slate-900">Bắt buộc kết nối đúng Wi-Fi trường</span>
+                <span class="block text-xs text-slate-500 mt-0.5">Tự động chặn sinh viên dùng mạng 4G/5G hoặc Wi-Fi bên ngoài điểm danh từ xa.</span>
               </div>
-              <div>
-                <label for="cfg-max-concurrent" class="block text-slate-500 mb-1">
-                  Số sinh viên mở Camera quét đồng thời tối đa (vượt ngưỡng sẽ xếp hàng Ticketbox):
-                </label>
-                <div class="flex items-center gap-2">
+            </label>
+
+            <details class="text-xs text-slate-600 border border-[#dfe6f2] rounded-xl p-4 bg-[#fafbfe]">
+              <summary class="font-bold cursor-pointer select-none text-[#20328f]">
+                Tùy chọn nâng cao (Dải IP CIDR &amp; Giới hạn luồng Phòng chờ Ticketbox)
+              </summary>
+              <div class="mt-3.5 space-y-3.5">
+                <div>
+                  <label for="cfg-custom-cidr" class="block text-slate-600 font-medium mb-1">
+                    Dải IP CIDR Wi-Fi trường (Để trống = Tự động nhận theo mạng máy giảng viên):
+                  </label>
                   <input
-                    id="cfg-max-concurrent"
+                    id="cfg-custom-cidr"
                     type="text"
-                    value="15"
-                    class="w-24 h-10 px-3 rounded-lg border border-slate-300 text-sm font-semibold"
+                    placeholder="Ví dụ: 115.78.12.0/24"
+                    class="usth-input w-full h-10 px-3 text-sm"
                   />
-                  <button id="btn-save-queue-limit" type="button" class="h-10 px-3.5 rounded-lg bg-slate-900 text-white font-semibold">
-                    Áp dụng số luồng
-                  </button>
+                </div>
+                <div>
+                  <label for="cfg-max-concurrent" class="block text-slate-600 font-medium mb-1">
+                    Số sinh viên mở Camera quét đồng thời tối đa (vượt ngưỡng sẽ xếp hàng tự động):
+                  </label>
+                  <div class="flex items-center gap-2.5">
+                    <input
+                      id="cfg-max-concurrent"
+                      type="text"
+                      value="15"
+                      class="usth-input w-24 h-10 px-3 text-sm font-bold text-[#20328f]"
+                    />
+                    <button id="btn-save-queue-limit" type="button" class="usth-btn-outline h-10 px-4 text-xs">
+                      Áp dụng số luồng
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          </details>
+            </details>
 
-          <div id="wifi-toast" class="hidden rounded-xl p-3 text-sm bg-emerald-50 border border-emerald-200 text-emerald-700"></div>
+            <div id="wifi-toast" class="hidden rounded-xl p-3 text-sm bg-[#e7f9ed] border border-emerald-200 text-[#16a34a] font-medium"></div>
 
-          <button id="btn-save-wifi" type="button" class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition">
-            Lưu &amp; Ghim mạng Wi-Fi hiện tại làm mạng trường
-          </button>
+            <button id="btn-save-wifi" type="button" class="usth-btn-primary w-full h-11 text-sm">
+              Lưu &amp; Ghim mạng Wi-Fi hiện tại làm mạng trường
+            </button>
+          </div>
         </div>
       </section>
 
     </main>
+
+    <!-- FOOTER CHUẨN TRƯỜNG ĐẠI HỌC KHOA HỌC VÀ CÔNG NGHỆ HÀ NỘI (USTH) -->
+    <footer class="usth-footer mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          <div class="md:col-span-7 space-y-4">
+            <div class="flex items-center gap-4">
+              <svg class="h-12 w-auto shrink-0" viewBox="0 0 136 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <text x="2" y="43" font-family="'Be Vietnam Pro', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="-0.6" fill="#20328f">USTH</text>
+                <polygon points="90,8 104,18 104,26 90,16" fill="#e31e24" />
+                <polygon points="107,17 127,3 127,12 107,26" fill="#e31e24" />
+                <polygon points="107,29 124,17 124,25 114,32 114,40 107,44" fill="#20328f" />
+              </svg>
+              <div class="w-[2.5px] h-14 bg-[#e31e24] shrink-0"></div>
+              <div class="text-[#20328f] font-bold text-sm sm:text-[15px] leading-snug uppercase">
+                <p>TRƯỜNG ĐẠI HỌC</p>
+                <p>KHOA HỌC VÀ CÔNG NGHỆ</p>
+                <p>HÀ NỘI</p>
+              </div>
+            </div>
+
+            <div class="space-y-1.5 text-xs text-slate-700 pt-1">
+              <div class="flex flex-wrap items-center gap-x-6 gap-y-1.5">
+                <span class="inline-flex items-center gap-2">
+                  <i data-lucide="mail" class="w-4 h-4 text-[#20328f]"></i>
+                  <span>officeusth@usth.edu.vn</span>
+                </span>
+                <span class="inline-flex items-center gap-2">
+                  <i data-lucide="phone" class="w-4 h-4 text-[#20328f]"></i>
+                  <span>+84-24 37 91 69 60</span>
+                </span>
+              </div>
+              <p class="inline-flex items-start gap-2">
+                <i data-lucide="map-pin" class="w-4 h-4 text-[#20328f] shrink-0 mt-0.5"></i>
+                <span>Tòa nhà A21, Viện Hàn lâm Khoa học và Công nghệ Việt Nam, 18 Hoàng Quốc Việt, Cầu Giấy, Hà Nội</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="md:col-span-3">
+            <h3 class="usth-footer-heading">Liên kết nhanh</h3>
+            <ul class="space-y-2 text-xs font-medium text-slate-700">
+              <li><a href="/" class="hover:text-[#20328f]">Trang chủ Điểm danh SV</a></li>
+              <li><a href="https://erp.usth.edu.vn" target="_blank" rel="noopener" class="hover:text-[#20328f]">Hệ thống ERP USTH</a></li>
+              <li><a href="https://usth.edu.vn" target="_blank" rel="noopener" class="hover:text-[#20328f]">Phản hồi - Đóng góp ý kiến</a></li>
+            </ul>
+          </div>
+
+          <div class="md:col-span-2">
+            <h3 class="usth-footer-heading">Ứng dụng di động</h3>
+            <div class="space-y-2">
+              <div class="bg-slate-950 text-white rounded-lg px-3 py-1.5 flex items-center gap-2 w-36">
+                <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <div class="leading-tight">
+                  <p class="text-[9px] uppercase text-slate-300">Quét QR trực tiếp</p>
+                  <p class="text-xs font-bold">iOS &amp; Android</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-[#dce4f2] text-[11px] text-slate-500">
+          &copy;2026 usth.edu.vn. All Rights Reserved.
+        </div>
+      </div>
+    </footer>
   </div>
 
   <!-- ================================================= -->
   <!-- MODAL 1: NHẬP HÀNG LOẠT EXCEL / ẢNH THẺ / GÓI ZIP -->
   <!-- ================================================= -->
   <div id="bulk-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h3 class="text-base font-bold text-slate-900">Nhập hàng loạt Sinh viên &amp; Ảnh thẻ</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Tự động trích xuất Vector Face ID và khóa bảo vệ cho hàng trăm sinh viên.</p>
-        </div>
-        <button id="btn-close-bulk-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Hướng dẫn 3 kiểu ngắn gọn dễ hiểu -->
-      <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 text-xs text-slate-600 space-y-1.5 mb-4">
-        <div class="flex items-center justify-between">
-          <span class="font-semibold text-slate-800">Hỗ trợ 3 cách tải lên cùng một ô bên dưới:</span>
-          <button id="btn-download-template" type="button" class="text-blue-600 font-semibold hover:underline">
-            Tải file Excel mẫu (.xlsx)
+    <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#20328f] to-[#e31e24]"></div>
+      <div class="p-6">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-[#20328f]">Nhập hàng loạt Sinh viên &amp; Ảnh thẻ</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Tự động trích xuất Vector Face ID và khóa bảo vệ cho cả lớp học phần.</p>
+          </div>
+          <button id="btn-close-bulk-modal" type="button" class="usth-circle-btn shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <p>1. <strong>Excel + Ảnh thẻ:</strong> Chọn file <code>.xlsx</code> (có ảnh nhúng sẵn hoặc chọn kèm các ảnh rời/file <code>.zip</code>).</p>
-        <p>2. <strong>Chỉ cần Ảnh thẻ:</strong> Bôi đen hàng trăm ảnh đặt tên <code>MSSV - Họ tên.jpg</code> (hoặc ảnh chụp nguyên Thẻ SV có in chữ để AI tự đọc OCR).</p>
-        <p>3. <strong>Gói chuyển lớp:</strong> Thả file <code>.zip</code> đã xuất từ lớp học khác vào đây.</p>
-      </div>
 
-      <div id="bulk-dropzone" class="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-6 text-center transition cursor-pointer mb-4">
-        <label for="bulk-files-input" class="cursor-pointer block">
-          <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-2">
-            <i data-lucide="folder-up" class="w-5 h-5"></i>
+        <div class="usth-tint-panel border border-[#d5dfef] text-xs text-slate-700 space-y-1.5 mb-4">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[#20328f]">Hỗ trợ 3 cách tải lên cùng một ô bên dưới:</span>
+            <button id="btn-download-template" type="button" class="text-[#e31e24] font-bold hover:underline">
+              Tải file Excel mẫu (.xlsx)
+            </button>
           </div>
-          <p class="text-sm font-semibold text-slate-800">Bấm để chọn tệp hoặc kéo thả vào đây</p>
-          <p id="bulk-selected-info" class="text-xs text-slate-500 mt-1">Hỗ trợ .xlsx, .csv, .zip, .jpg, .png (chọn nhiều tệp cùng lúc)</p>
-        </label>
-        <input id="bulk-files-input" type="file" multiple accept=".xlsx,.csv,.zip,.jpg,.jpeg,.png,.webp,.bmp" class="hidden" />
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs">
-        <div>
-          <label for="bulk-default-class" class="block font-semibold text-slate-600 mb-1">Mã lớp áp dụng</label>
-          <input id="bulk-default-class" type="text" value="ICT-K23" class="w-full h-9 px-3 rounded-lg border border-slate-300 uppercase font-semibold" />
+          <p>1. <strong>Excel + Ảnh thẻ:</strong> Chọn file <code>.xlsx</code> (có ảnh nhúng sẵn hoặc chọn kèm các ảnh rời/file <code>.zip</code>).</p>
+          <p>2. <strong>Chỉ cần Ảnh thẻ:</strong> Bôi đen hàng trăm ảnh đặt tên <code>MSSV - Họ tên.jpg</code> (hoặc ảnh Thẻ SV có in chữ để AI đọc OCR).</p>
+          <p>3. <strong>Gói chuyển lớp:</strong> Thả file <code>.zip</code> đã xuất từ lớp học khác vào đây.</p>
         </div>
-        <div class="flex flex-col justify-end space-y-1.5">
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="bulk-force-class" type="checkbox" class="rounded text-blue-600" />
-            <span class="text-slate-700">Đổi tất cả sang mã lớp này</span>
+
+        <div id="bulk-dropzone" class="border-2 border-dashed border-[#bfd0f2] hover:border-[#20328f] bg-[#fafcff] rounded-xl p-6 text-center transition cursor-pointer mb-4">
+          <label for="bulk-files-input" class="cursor-pointer block">
+            <div class="w-11 h-11 rounded-full bg-[#dce6f9] text-[#20328f] flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="folder-up" class="w-5 h-5"></i>
+            </div>
+            <p class="text-sm font-bold text-slate-800">Bấm để chọn tệp hoặc kéo thả vào đây</p>
+            <p id="bulk-selected-info" class="text-xs text-slate-500 mt-1">Hỗ trợ .xlsx, .csv, .zip, .jpg, .png (chọn nhiều tệp cùng lúc)</p>
           </label>
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input id="bulk-overwrite-locked" type="checkbox" checked class="rounded text-blue-600" />
-            <span class="text-slate-700">Cập nhật đè hồ sơ đang khóa</span>
-          </label>
+          <input id="bulk-files-input" type="file" multiple accept=".xlsx,.csv,.zip,.jpg,.jpeg,.png,.webp,.bmp" class="hidden" />
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs">
+          <div>
+            <label for="bulk-default-class" class="block font-bold text-slate-700 mb-1">Mã lớp áp dụng</label>
+            <input id="bulk-default-class" type="text" value="ICT-K23" class="usth-input w-full h-9 px-3 uppercase font-bold text-[#20328f]" />
+          </div>
+          <div class="flex flex-col justify-end space-y-1.5">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="bulk-force-class" type="checkbox" class="rounded text-[#20328f]" />
+              <span class="text-slate-700">Đổi tất cả sang mã lớp này</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="bulk-overwrite-locked" type="checkbox" checked class="rounded text-[#20328f]" />
+              <span class="text-slate-700">Cập nhật đè hồ sơ đang khóa</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="bulk-result-box" class="hidden rounded-xl p-3 text-xs mb-4"></div>
+
+        <button id="btn-run-bulk-import" type="button" disabled class="usth-btn-primary w-full h-11 text-sm">
+          Bắt đầu tải lên &amp; xử lý
+        </button>
       </div>
-
-      <div id="bulk-result-box" class="hidden rounded-xl p-3 text-xs mb-4"></div>
-
-      <button id="btn-run-bulk-import" type="button" disabled class="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-semibold text-sm transition">
-        Bắt đầu tải lên &amp; xử lý
-      </button>
     </div>
   </div>
 
@@ -495,29 +777,32 @@
   <!-- MODAL 2: ĐỐI CHIẾU 2 ẢNH (HÔM NAY VS ẢNH GỐC)     -->
   <!-- ================================================= -->
   <div id="photo-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6">
-      <div class="flex items-start justify-between gap-3 mb-4">
-        <div>
-          <h3 id="modal-student-title" class="text-base font-bold text-slate-900">--</h3>
-          <p id="modal-student-meta" class="text-xs text-slate-500 mt-0.5">--</p>
+    <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-[#20328f] to-[#e31e24]"></div>
+      <div class="p-6">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h3 id="modal-student-title" class="text-base font-bold text-[#20328f]">--</h3>
+            <p id="modal-student-meta" class="text-xs text-slate-500 mt-0.5">--</p>
+          </div>
+          <button id="btn-close-modal" type="button" class="usth-circle-btn shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
-        <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
 
-      <div class="grid grid-cols-2 gap-4">
-        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3 text-center">
-          <span class="inline-block text-[11px] font-semibold text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full mb-2">
-            Ảnh thẻ / Hồ sơ gốc
-          </span>
-          <img id="modal-ref-img" src="" alt="Ảnh gốc" class="w-full aspect-[3/4] object-cover rounded-lg bg-slate-200" />
-        </div>
-        <div class="bg-emerald-50/50 rounded-xl border border-emerald-200 p-3 text-center">
-          <span class="inline-block text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full mb-2">
-            Ảnh điểm danh hôm nay
-          </span>
-          <img id="modal-checkin-img" src="" alt="Ảnh hôm nay" class="w-full aspect-[3/4] object-cover rounded-lg bg-slate-200" />
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-[#eef3fb] rounded-xl border border-[#d5dfef] p-3 text-center">
+            <span class="inline-block text-[11px] font-bold text-[#20328f] bg-white border border-[#bfd0f2] px-3 py-0.5 rounded-full mb-2">
+              Ảnh thẻ / Hồ sơ gốc
+            </span>
+            <img id="modal-ref-img" src="" alt="Ảnh gốc" class="w-full aspect-[3/4] object-cover rounded-lg bg-slate-200" />
+          </div>
+          <div class="bg-[#e7f9ed]/60 rounded-xl border border-emerald-200 p-3 text-center">
+            <span class="usth-status-ok mb-2">
+              Ảnh điểm danh hôm nay
+            </span>
+            <img id="modal-checkin-img" src="" alt="Ảnh hôm nay" class="w-full aspect-[3/4] object-cover rounded-lg bg-slate-200" />
+          </div>
         </div>
       </div>
     </div>
@@ -526,17 +811,28 @@
   <!-- ================================================= -->
   <!-- MODAL 3: PHÓNG TO MÃ QR LÊN MÀN CHIẾU LỚP HỌC     -->
   <!-- ================================================= -->
-  <div id="qr-fullscreen-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 text-center">
-      <span id="fs-qr-badge" class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-blue-50 text-blue-700 mb-3">
-        Quét mã để điểm danh
-      </span>
-      <h3 id="fs-qr-title" class="text-xl font-bold text-slate-900 mb-5">Điểm danh Sinh viên</h3>
-      <div id="fs-qr-box" class="qr-render-box w-72 h-72 mx-auto p-4 bg-white border-2 border-slate-200 rounded-2xl"></div>
-      <p id="fs-qr-url" class="text-xs text-slate-400 mt-4 break-all"></p>
-      <button id="btn-close-fs-qr" type="button" class="mt-6 w-full h-11 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm">
-        Thu nhỏ lại
-      </button>
+  <div id="qr-fullscreen-modal" class="hidden fixed inset-0 z-50 bg-[#141e55]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden text-center">
+      <div class="h-2 w-full bg-gradient-to-r from-[#20328f] via-[#20328f] to-[#e31e24]"></div>
+      <div class="p-8">
+        <div class="flex justify-center mb-3">
+          <svg class="h-9 w-auto" viewBox="0 0 136 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="2" y="43" font-family="'Be Vietnam Pro', Arial, sans-serif" font-weight="800" font-size="33" letter-spacing="-0.6" fill="#20328f">USTH</text>
+            <polygon points="90,8 104,18 104,26 90,16" fill="#e31e24" />
+            <polygon points="107,17 127,3 127,12 107,26" fill="#e31e24" />
+            <polygon points="107,29 124,17 124,25 114,32 114,40 107,44" fill="#20328f" />
+          </svg>
+        </div>
+        <span id="fs-qr-badge" class="inline-block text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full bg-[#dce6f9] text-[#20328f] mb-2">
+          Quét mã để điểm danh
+        </span>
+        <h3 id="fs-qr-title" class="text-xl font-extrabold text-slate-900 mb-5">Điểm danh Sinh viên</h3>
+        <div id="fs-qr-box" class="qr-render-box w-72 h-72 mx-auto p-4 bg-white border-2 border-[#dce6f9] rounded-2xl shadow-sm"></div>
+        <p id="fs-qr-url" class="text-xs text-slate-400 mt-4 break-all"></p>
+        <button id="btn-close-fs-qr" type="button" class="usth-btn-outline mt-6 w-full h-11 text-sm">
+          Thu nhỏ lại
+        </button>
+      </div>
     </div>
   </div>
 

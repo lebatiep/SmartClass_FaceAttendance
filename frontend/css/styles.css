@@ -1,15 +1,24 @@
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap");
 
 :root {
   --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --canvas: #f8fafc;
+  --usth-navy-dark: #192670;
+  --usth-navy: #20328f;
+  --usth-navy-hover: #16246b;
+  --usth-navy-soft: #eef2fc;
+  --usth-red: #e31e24;
+  --usth-red-soft: #fef2f2;
+  --usth-ice: #dce6f9;
+  --usth-ice-border: #bfd0f2;
+  --usth-panel-tint: #eef3fb;
+  --usth-footer-bg: #f1f5fa;
+  --canvas: #ffffff;
+  --canvas-subtle: #f7f9fc;
   --surface: #ffffff;
-  --border: #e2e8f0;
-  --ink: #0f172a;
+  --border: #dfe6f2;
+  --ink: #111827;
   --muted: #64748b;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --emerald: #059669;
+  --emerald: #16a34a;
   --danger: #dc2626;
 }
 
@@ -19,7 +28,7 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--canvas);
+  background-color: var(--canvas-subtle);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   margin: 0;
@@ -28,6 +37,350 @@ body {
 .hidden {
   display: none !important;
 }
+
+@media (min-width: 640px) {
+  .hidden.sm\:block { display: block !important; }
+  .hidden.sm\:flex { display: flex !important; }
+  .hidden.sm\:inline { display: inline !important; }
+  .hidden.sm\:inline-flex { display: inline-flex !important; }
+}
+
+@media (min-width: 768px) {
+  .hidden.md\:block { display: block !important; }
+  .hidden.md\:flex { display: flex !important; }
+  .hidden.md\:inline { display: inline !important; }
+  .hidden.md\:inline-flex { display: inline-flex !important; }
+}
+
+@media (min-width: 1024px) {
+  .hidden.lg\:block { display: block !important; }
+  .hidden.lg\:flex { display: flex !important; }
+  .hidden.lg\:inline-flex { display: inline-flex !important; }
+}
+
+@media (min-width: 1280px) {
+  .hidden.xl\:block { display: block !important; }
+  .hidden.xl\:flex { display: flex !important; }
+  .hidden.xl\:inline-flex { display: inline-flex !important; }
+}
+
+/* =========================================================
+   USTH ERP DESIGN SYSTEM COMPONENTS
+   ========================================================= */
+
+/* Thanh Utility trên cùng màu Xanh Navy đậm chuẩn ERP USTH */
+.usth-topbar {
+  background-color: var(--usth-navy-dark);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+.usth-topbar a {
+  color: rgba(255, 255, 255, 0.9);
+  transition: color 0.15s ease;
+}
+
+.usth-topbar a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.usth-lang-en {
+  background: #ffffff;
+  color: #111827;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  line-height: 1.3;
+}
+
+.usth-lang-vi {
+  background: var(--usth-red);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  line-height: 1.3;
+}
+
+/* Thanh Header chính nền trắng */
+.usth-navbar {
+  background: #ffffff;
+  border-bottom: 1px solid #e5eaf3;
+  box-shadow: 0 2px 10px rgba(25, 38, 112, 0.05);
+}
+
+/* Tab điều hướng chính kiểu gạch chân USTH Navy */
+.usth-nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 64px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1f2937;
+  border-bottom: 2.5px solid transparent;
+  transition: color 0.18s ease, border-color 0.18s ease;
+  white-space: nowrap;
+}
+
+.usth-nav-item:hover {
+  color: var(--usth-navy);
+}
+
+.usth-nav-item.active {
+  color: var(--usth-navy);
+  border-bottom-color: var(--usth-navy);
+}
+
+/* Nút tròn viền Navy (Hamburger / Close chuẩn Mobile USTH) */
+.usth-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--usth-navy);
+  color: var(--usth-navy);
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.usth-circle-btn:hover {
+  background-color: var(--usth-navy-soft);
+}
+
+/* Folder Tab đặc trưng ERP USTH (Thời khóa biểu / Khen thưởng) */
+.usth-folder-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.usth-folder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--usth-navy);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-bottom-color: #ffffff;
+  border-radius: 10px 10px 0 0;
+  margin-bottom: -1px;
+}
+
+.usth-folder-tab-inactive {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #4b5563;
+  background: #f8fafc;
+  border: 1px solid transparent;
+  border-radius: 10px 10px 0 0;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.usth-folder-tab-inactive:hover {
+  color: var(--usth-navy);
+  background: var(--usth-navy-soft);
+}
+
+/* Nút bấm Pill chuẩn USTH ERP */
+.usth-btn-primary {
+  border-radius: 9999px;
+  background-color: var(--usth-navy);
+  color: #ffffff;
+  font-weight: 600;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+  box-shadow: 0 3px 10px rgba(32, 50, 143, 0.18);
+}
+
+.usth-btn-primary:hover:not(:disabled) {
+  background-color: var(--usth-navy-hover);
+  box-shadow: 0 5px 14px rgba(32, 50, 143, 0.25);
+}
+
+.usth-btn-primary:disabled {
+  background-color: #cbd5e1;
+  color: #f8fafc;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.usth-btn-outline {
+  border-radius: 9999px;
+  background-color: #ffffff;
+  border: 1.5px solid var(--usth-navy);
+  color: var(--usth-navy);
+  font-weight: 600;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.usth-btn-outline:hover:not(:disabled) {
+  background-color: var(--usth-navy-soft);
+}
+
+/* Input & Select chuẩn ERP USTH */
+.usth-input {
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #111827;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.usth-input:focus {
+  outline: none;
+  border-color: var(--usth-navy);
+  box-shadow: 0 0 0 3px rgba(32, 50, 143, 0.12);
+}
+
+/* Bảng dữ liệu chuẩn USTH ERP (Header xanh pastel #dce6f9 + kẻ ô rõ nét) */
+.usth-table-wrap {
+  border: 1px solid #d5dfef;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.usth-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.usth-table thead tr {
+  background-color: var(--usth-ice);
+  color: #111827;
+}
+
+.usth-table thead th {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #111827;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--usth-ice-border);
+  border-right: 1px solid #c7d6f4;
+  background-color: var(--usth-ice);
+}
+
+.usth-table thead th:last-child {
+  border-right: none;
+}
+
+.usth-table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e8eef7;
+  border-right: 1px solid #eef2f9;
+  vertical-align: middle;
+}
+
+.usth-table tbody td:last-child {
+  border-right: none;
+}
+
+.usth-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.usth-table tbody tr:hover {
+  background-color: #f6f9fe;
+}
+
+/* Pill trạng thái xanh lá kiểu "Đã đóng" trên USTH ERP */
+.usth-status-ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  background-color: #e7f9ed;
+  color: #16a34a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.usth-status-muted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  background-color: #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Hero Banner cảm hứng trang chủ Sinh viên USTH (Xanh hoàng gia + lượn sóng Đỏ - Trắng) */
+.usth-banner {
+  position: relative;
+  background: linear-gradient(125deg, #16246b 0%, #20328f 55%, #2a43b8 100%);
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.usth-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Khối Panel thông tin nền xanh nhạt kiểu "Thông tin chi tiết" Thời khóa biểu USTH */
+.usth-tint-panel {
+  background-color: var(--usth-panel-tint);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+/* Footer chuẩn USTH */
+.usth-footer {
+  background-color: var(--usth-footer-bg);
+  border-top: 1px solid #e1e8f4;
+}
+
+.usth-footer-heading {
+  position: relative;
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+
+.usth-footer-heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44px;
+  height: 2.5px;
+  background-color: var(--usth-navy);
+  border-radius: 2px;
+}
+
+/* =========================================================
+   eKYC CAMERA & OVERLAY (GIỮ NGUYÊN CƠ CHẾ KỸ THUẬT)
+   ========================================================= */
 
 /* Màn đánh sáng Color Flash 3D toàn khung hình */
 .flash-overlay {
@@ -39,17 +392,18 @@ body {
   transition: background-color 60ms linear;
 }
 
-/* Khung Camera Oval chuẩn eKYC Ngân hàng (Revolut / Stripe Identity style) */
+/* Khung Camera Oval chuẩn eKYC */
 .oval-viewport {
   position: relative;
   width: 100%;
   max-width: 330px;
   aspect-ratio: 3 / 4;
   margin: 0 auto;
-  border-radius: 24px;
+  border-radius: 20px;
   overflow: hidden;
   background: #090d16;
-  box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.28);
+  border: 2px solid #dce6f9;
+  box-shadow: 0 18px 38px -14px rgba(25, 38, 112, 0.28);
   z-index: 9500;
 }
 
@@ -84,11 +438,11 @@ body {
   background: transparent;
 }
 .clean-scroll::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c3d0e6;
   border-radius: 999px;
 }
 .clean-scroll::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #94a7c9;
 }
 
 @keyframes pulseRing {
