@@ -92,3 +92,15 @@ Nháy đúp vào **`run_iphone_demo.bat`** (hoặc chạy `python run_iphone_dem
   ```powershell
   $env:SMARTCLASS_TEACHER_PIN="MatKhauCuaBan"
   ```
+
+---
+
+## Nguồn Trọng số Mô hình AI & Tài liệu Tham khảo (Credits & Citations)
+
+Dự án sử dụng các trọng số mô hình mở có giấy phép rõ ràng kết hợp với các thuật toán chống giả mạo tự cài đặt (chi tiết đầy đủ xem tại **[Mục 5 — ARCHITECTURE.md](ARCHITECTURE.md#5-nguồn-trọng-số-mô-hình-ai-cơ-sở-khoa-học--tài-liệu-tham-khảo-model-provenance--academic-citations)**):
+
+- **Face Detection (`YuNet` — `face_detection_yunet_2023mar.onnx`):** Trọng số chính thức từ [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) — *W. Wu, H. Peng, S. Yu, "YuNet: A Tiny Millisecond-level Face Detector", MIR 2023* (MIT / Apache-2.0).
+- **Face Verification 128D (`SFace` — `face_recognition_sface_2021dec.onnx`):** Trọng số chính thức từ [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) — *Y. Zhong, W. Deng et al., "SFace: Sigmoid-Constrained Hypersphere Loss for Robust Face Recognition", IEEE TIP 2021* (Apache-2.0). Ngưỡng Cosine chuẩn LFW `0.363` (hệ thống áp dụng `>= 0.38`).
+- **Client-Side 3D Face Mesh & Blendshapes (`face_landmarker.task`):** Trọng số chính thức từ [Google AI Edge / MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) — *Y. Kartynnik et al., CVPRW 2019* (Apache-2.0).
+- **Optional Plug-in FAS & Card OCR:** Tương thích trọng số `MiniFASNetV2.onnx` ([Minivision-AI Silent-Face-Anti-Spoofing](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing)) và `RapidOCR` ([Baidu PaddleOCR PP-OCRv3/v4 ONNX](https://github.com/RapidAI/RapidOCR)) (Apache-2.0).
+- **Thuật toán Phần Lõi tự cài đặt (`NumPy` / `OpenCV`):** Phân tích phổ tần số **2D FFT Moiré** (*tham khảo Patel et al., IEEE TIFS 2016*), dò khung viền **Canny + HoughLinesP**, phản xạ quang học màn hình **2-Phase Screen Color Flash & Specular Glare** (*tham khảo Tang et al., NDSS 2018*), **Multi-Pose L2-Centroid**, **Temporal Identity Consistency**, **Phòng chờ Ảo Ticketbox** và giao diện lấy cảm hứng từ **Cổng Học vụ ERP USTH**.

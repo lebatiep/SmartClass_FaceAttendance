@@ -245,3 +245,51 @@ CREATE TABLE face_embeddings (
 
 CREATE INDEX ON face_embeddings USING hnsw (embedding vector_cosine_ops);
 ```
+
+---
+
+## 5. Nguồn Trọng số Mô hình AI, Cơ sở Khoa học & Tài liệu Tham khảo (Model Provenance & Academic Citations)
+
+Hệ thống kết hợp **các mô hình học sâu tiền huấn luyện nguồn mở chính thức (Pretrained Weights)** với **các thuật toán xử lý tín hiệu số & thị giác máy tính cổ điển tự cài đặt**. Toàn bộ nguồn gốc trọng số, bài báo gốc và giấy phép sử dụng được liệt kê minh bạch dưới đây:
+
+### 5.1. Các Trọng số Mô hình AI Tiền huấn luyện (Pretrained Model Weights)
+
+| Thành phần trong Lõi | Tệp trọng số / Gói sử dụng | Nguồn cung cấp chính thức | Bài báo Khoa học Gốc (Academic Reference) | Giấy phép |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Phát hiện khuôn mặt & 5 điểm mốc**<br>(`cv2.FaceDetectorYN`) | `face_detection_yunet_2023mar.onnx`<br>*(~227 KB)* | **OpenCV Zoo**<br>`github.com/opencv/opencv_zoo`<br>*(Mirror: HuggingFace `opencv/face_detection_yunet`)* | W. Wu, H. Peng, S. Yu, *"YuNet: A Tiny Millisecond-level Face Detector"*, Machine Intelligence Research (MIR), 2023. | MIT / Apache-2.0 |
+| **2. Trích xuất Vector 128D & Xác minh danh tính**<br>(`cv2.FaceRecognizerSF`) | `face_recognition_sface_2021dec.onnx`<br>*(~36.9 MB)* | **OpenCV Zoo**<br>`github.com/opencv/opencv_zoo`<br>*(Mirror: HuggingFace `opencv/face_recognition_sface`)* | Y. Zhong, W. Deng *et al.*, *"SFace: Sigmoid-Constrained Hypersphere Loss for Robust Face Recognition"*, IEEE Transactions on Image Processing (TIP), Vol. 30, pp. 2587–2598, 2021. | Apache-2.0 |
+| **3. Lưới khuôn mặt 3D & Biểu cảm trên Trình duyệt**<br>(`FaceLandmarker` GPU/WASM) | `face_landmarker.task` *(Float16 v1)*<br>`@mediapipe/tasks-vision@0.10.14` | **Google AI Edge / MediaPipe**<br>`storage.googleapis.com/mediapipe-models` | Y. Kartynnik, A. Ablavatski, I. Grishchenko, M. Grundmann (Google Research), *"Real-time Facial Surface Geometry from Monocular Video on Mobile GPUs"*, CVPR Workshop, 2019. | Apache-2.0 |
+| **4. Chống giả mạo học sâu mở rộng (Tùy chọn cắm thêm)** | `MiniFASNetV2.onnx`<br>*(Crop `2.7x`, Input `80x80`)* | **Minivision-AI**<br>`github.com/minivision-ai/Silent-Face-Anti-Spoofing` | Minivision Technology, *"Silent-Face-Anti-Spoofing (MiniFASNetV2 Fourier-assisted Liveness)"*, Open-Source Release. | Apache-2.0 |
+| **5. Đọc chữ OCR trên Thẻ Sinh Viên vật lý (Tùy chọn)** | `rapidocr_onnxruntime` *(PP-OCRv3/v4 ONNX)* | **RapidAI / Baidu PaddleOCR**<br>`github.com/RapidAI/RapidOCR` | Y. Du *et al.*, *"PP-OCRv3: More Attempts for the Improvement of Ultra Lightweight OCR System"*, Baidu Research, arXiv:2206.03001. | Apache-2.0 |
+
+> **Căn cứ chọn ngưỡng khớp danh tính SFace (`0.38`):** Theo tài liệu benchmark chính thức của **OpenCV Zoo** trên bộ dữ liệu chuẩn **LFW (Labeled Faces in the Wild)**, mô hình `SFace` có ngưỡng quyết định Cosine Similarity chuẩn là **`0.363`** (đạt độ chính xác `99.60%`). Trong dự án này, phần lõi nâng ngưỡng xác thực danh tính lên **`0.38`** (`SFACE_MATCH_THRESHOLD`) để giảm tối đa tỷ lệ nhận nhầm (FAR), và dùng ngưỡng **`0.36`** (`SFACE_TEMPORAL_CONSISTENCY_THRESHOLD`) để kiểm tra tính đồng nhất khuôn mặt giữa khung cử động và khung chính diện.
+
+---
+
+### 5.2. Các Thuật toán & Cơ chế Phần Lõi Tự Thiết kế / Cài đặt (Self-Implemented Core Modules)
+
+Các mô-đun dưới đây **không dùng trọng số học sâu bên ngoài** mà được tự thiết kế và cài đặt trực tiếp bằng Toán học & Xử lý ảnh số (`NumPy` + `OpenCV`) trong `backend/vision_engine.py`, `frontend/js/ekyc_core.js`, `backend/waiting_room.py` và `backend/network_guard.py`:
+
+1. **Phân tích Phổ tần số 2D FFT phát hiện vân sóng Moiré màn hình (`_score_texture_and_moire`):**
+   - Nhân cửa sổ 2D Hanning ($128 \times 128$), biến đổi Fourier nhanh `np.fft.fft2`, đo tỷ lệ đỉnh phổ phân vị `99.5%` so với trung vị trên vành tần số trung–cao ($22 \le r \le 56$) kết hợp kiểm tra phương sai sắc độ da không gian màu `YCrCb`.
+   - *Cơ sở lý thuyết tham khảo:* K. Patel, H. Han, A. K. Jain, *"Secure Face Unlock: Spoof Detection on Smartphones"* (Moiré pattern & frequency-domain screen replay detection), IEEE Transactions on Information Forensics and Security (TIFS), 2016.
+2. **Phát hiện Khung viền Điện thoại / Thẻ cứng quanh Mặt (`Canny + Probabilistic Hough Transform`):**
+   - Dùng `cv2.Canny` + `cv2.HoughLinesP` trên vùng biên mở rộng `2.7x` (đã khoét rỗng vùng mặt trung tâm) để phạt điểm khi xuất hiện đồng thời cặp cạnh thẳng ngang và dọc vuông góc bao quanh khuôn mặt.
+3. **Thử thách Phản xạ Quang học Màn hình 2 Pha Màu (`Active Screen Color Flash — #FF1744 / #00E5FF`):**
+   - Tự cài đặt hàm `_score_color_flash` đo độ dịch chuyển sắc độ vi sai $\Delta_{\text{chromatic}} = \overline{(R - B)}_{\text{red}} - \overline{(R - B)}_{\text{blue}}$ trên vùng trán – sống mũi và lọc hiện tượng phản xạ gương trên mặt kính phẳng (*Specular Screen Glare* trong không gian `HSV`: $V > 250, S < 20$).
+   - *Cơ sở lý thuyết tham khảo:* D. Tang *et al.*, *"Face Flashing: a Secure Liveness Detection Protocol based on Light Reflections"*, Network and Distributed System Security Symposium (NDSS), 2018.
+4. **Vector Trọng tâm Đa góc (`L2-Normalized Multi-Pose Centroid`) & Chống Tráo Ảnh Giây Cuối (`Temporal Identity Consistency`):**
+   - Tự cài đặt cơ chế tổng hợp vector trung bình chuẩn hóa $L_2$ từ 3 góc quét đầu kỳ (`center`, `left`, `right`) và đối chiếu chéo vector giữa khung đang làm thử thách cử động (`action_image`) với khung chính diện cuối (`neutral_image`).
+5. **Hệ thống Điều phối & Bảo mật Lớp học:**
+   - `VirtualWaitingRoom` (Phòng chờ ảo kiểu Ticketbox FIFO RAM kèm cơ chế tự thu hồi vé treo `TTL 45s` / `Heartbeat 15s`).
+   - `network_guard.py` (Khóa dải mạng CIDR `/24` IPv4 & `/64` IPv6 theo cổng Wi-Fi thực tế của giảng viên).
+   - Hệ thống giao diện Web thiết kế dựa trên cảm hứng nhận diện thị giác của **Cổng Học vụ ERP — Trường Đại học Khoa học và Công nghệ Hà Nội (USTH)** (`erp.usth.edu.vn`).
+
+---
+
+### 5.3. Thư viện Hạ tầng & Công cụ Nguồn mở (Third-Party Libraries & Tools)
+
+- **Backend & Thị giác máy tính:** [FastAPI](https://fastapi.tiangolo.com/) (MIT), [Uvicorn](https://www.uvicorn.org/) (BSD-3), [OpenCV (`opencv-python-headless`)](https://opencv.org/) (Apache-2.0), [NumPy](https://numpy.org/) (BSD-3), [OpenPyXL](https://openpyxl.readthedocs.io/) (MIT), [Pillow](https://python-pillow.org/) (MIT-CMU).
+- **Frontend:** [Tailwind CSS](https://tailwindcss.com/) (MIT), [Lucide Icons](https://lucide.dev/) (ISC), [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) của Kazuhiko Arase (MIT), phông chữ [Be Vietnam Pro](https://fonts.google.com/specimen/Be+Vietnam+Pro) (SIL Open Font License 1.1).
+- **Hạ tầng HTTPS di động:** [Cloudflare Tunnel (`cloudflared`)](https://github.com/cloudflare/cloudflared) (Apache-2.0).
+
