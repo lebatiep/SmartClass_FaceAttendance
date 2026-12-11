@@ -1,6 +1,18 @@
 # SmartClass eKYC — Hệ thống Điểm danh Khuôn mặt Chống giả mạo & Khóa Wi-Fi Trường
 
-Ứng dụng Web điểm danh sinh viên theo chuẩn **eKYC Ngân hàng số** (chống ảnh tĩnh, màn hình điện thoại phát lại và tráo ảnh giây cuối), kết hợp **Khóa mạng Wi-Fi Trường**, **Phòng chờ ảo kiểu Ticketbox chịu tải 200–500 sinh viên đồng thời**, và **Nhập/Xuất hàng loạt hàng trăm hồ sơ kèm AI OCR Thẻ Sinh Viên**.
+Ứng dụng Web điểm danh sinh viên mang nhận diện chuẩn **Cổng Học vụ ERP USTH**, tích hợp **eKYC Ngân hàng số** (chống ảnh tĩnh, màn hình điện thoại phát lại và tráo ảnh giây cuối), kết hợp **Khóa mạng Wi-Fi Trường**, **Phòng chờ ảo kiểu Ticketbox chịu tải 200–500 sinh viên đồng thời**, và **Nhập/Xuất hàng loạt hồ sơ bảo toàn thứ tự danh sách lớp**.
+
+---
+
+## Sơ đồ Kiến trúc Tổng thể & Phần Lõi AI eKYC
+
+> Xem đặc tả kiến trúc chi tiết, công thức toán học 4 cổng kiểm định, Sequence Diagram và ERD đầy đủ trong **[ARCHITECTURE.md](ARCHITECTURE.md)**.
+
+### 1. Kiến trúc Tổng thể 4 Tầng
+![Sơ đồ Kiến trúc Tổng thể](docs/diagrams/overall_architecture.svg)
+
+### 2. Kiến trúc Phần Lõi AI eKYC & Chống Giả Mạo 4 Cổng
+![Sơ đồ Phần Lõi AI eKYC](docs/diagrams/core_ekyc_pipeline.svg)
 
 ---
 
@@ -62,14 +74,13 @@ SmartClass_FaceAttendance/
 
 ## Cài đặt & Khởi chạy Nhanh (Windows 11)
 
+Nháy đúp trực tiếp vào **`install_requirements.bat`** để tự động cài đặt toàn bộ thư viện (tương thích cả Python 3.10 – 3.15+) và tải sẵn trọng số mô hình AI ONNX (`YuNet` + `SFace`), hoặc chạy qua dòng lệnh:
+
 ```powershell
-# 1. Cài đặt thư viện
-pip install -r requirements.txt
+# 1. Cài đặt tự động thư viện & tải mô hình AI
+.\install_requirements.bat
 
-# 2. Tải mô hình AI ONNX (YuNet + SFace, chỉ cần chạy lần đầu)
-python download_models.py
-
-# 3. Chạy kiểm thử tự động & Benchmark 300 sinh viên đồng thời
+# 2. Chạy kiểm thử tự động & Benchmark 300 sinh viên đồng thời
 python test_pipeline.py
 python simulate_crowd.py
 ```
