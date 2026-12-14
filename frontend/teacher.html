@@ -59,21 +59,18 @@
           </svg>
         </div>
 
-        <div class="px-7 pb-7 pt-3">
-          <p class="text-sm text-slate-600 mb-5">
-            Nhập mã PIN quản trị lớp học (mặc định demo: <strong class="text-[#e31e24]">123456</strong>).
-          </p>
-
-          <div class="mb-4">
-            <label for="teacher-pin-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+        <div class="px-7 pb-7 pt-4">
+          <div class="mb-5">
+            <label for="teacher-pin-input" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
               Mã PIN Quản trị
             </label>
             <input
               id="teacher-pin-input"
               type="password"
-              value="123456"
-              placeholder="••••••"
-              class="usth-input w-full h-11 px-3.5 text-base font-semibold"
+              value=""
+              autocomplete="current-password"
+              placeholder="Nhập mã PIN quản trị"
+              class="usth-input w-full h-11 px-3.5 text-base font-semibold placeholder:font-normal placeholder:text-sm placeholder:text-slate-400"
             />
           </div>
 
@@ -232,16 +229,7 @@
       </div>
     </div>
 
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 pb-10 flex-1">
-      <!-- Breadcrumb chuẩn ERP USTH -->
-      <nav class="flex items-center gap-2 text-xs sm:text-[13px] text-slate-500 mb-4" aria-label="Breadcrumb">
-        <a href="/teacher" class="hover:text-[#20328f]">Trang chủ</a>
-        <span>/</span>
-        <span>Học tập</span>
-        <span>/</span>
-        <span id="breadcrumb-current" class="font-semibold text-[#20328f]">Điểm danh Hôm nay</span>
-      </nav>
-
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-10 flex-1">
       <!-- ========================================================= -->
       <!-- PHÂN KHU 1: ĐIỂM DANH HÔM NAY (MÀN HÌNH HÀNG NGÀY)         -->
       <!-- ========================================================= -->
@@ -279,14 +267,7 @@
           <div class="bg-white rounded-2xl border border-[#dfe6f2] shadow-sm p-4 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <p class="text-xs font-medium text-slate-500">Điều phối Phòng chờ</p>
-              <p id="kpi-queue-text" class="text-sm font-bold text-slate-900 mt-1">0 / 15 luồng &bull; 0 chờ</p>
-              <button
-                id="btn-toggle-crowd-sim"
-                type="button"
-                class="mt-1.5 text-[11px] font-semibold text-[#20328f] hover:underline"
-              >
-                + Giả lập 60 SV xếp hàng
-              </button>
+              <p id="kpi-queue-text" class="text-sm font-bold text-slate-900 mt-1.5">0 / 15 luồng &bull; 0 chờ</p>
             </div>
             <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
               <i data-lucide="ticket" class="w-5 h-5"></i>
@@ -633,6 +614,56 @@
             <button id="btn-save-wifi" type="button" class="usth-btn-primary w-full h-11 text-sm">
               Lưu &amp; Ghim mạng Wi-Fi hiện tại làm mạng trường
             </button>
+          </div>
+        </div>
+
+        <!-- Khung Đổi Mã PIN Quản Trị Giảng Viên -->
+        <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-[#dfe6f2] shadow-sm overflow-hidden">
+          <div class="p-6 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#eef2fc] text-[#20328f] flex items-center justify-center shrink-0">
+                <i data-lucide="key-round" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Đổi mã PIN Quản trị Giảng viên</h3>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Thay đổi mật khẩu đăng nhập cổng quản trị lớp học (lưu trực tiếp vào cơ sở dữ liệu hệ thống).
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="cfg-current-pin" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Mã PIN hiện tại
+                </label>
+                <input
+                  id="cfg-current-pin"
+                  type="password"
+                  placeholder="Nhập mã PIN đang dùng"
+                  class="usth-input w-full h-10 px-3.5 text-sm"
+                />
+              </div>
+              <div>
+                <label for="cfg-new-pin" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Mã PIN mới (tối thiểu 4 ký tự)
+                </label>
+                <input
+                  id="cfg-new-pin"
+                  type="password"
+                  placeholder="Nhập mã PIN mới"
+                  class="usth-input w-full h-10 px-3.5 text-sm"
+                />
+              </div>
+            </div>
+
+            <div id="pin-change-toast" class="hidden rounded-xl p-3 text-sm font-medium"></div>
+
+            <div class="flex justify-end">
+              <button id="btn-change-pin" type="button" class="usth-btn-outline h-10 px-5 text-xs font-bold">
+                Cập nhật mã PIN mới
+              </button>
+            </div>
           </div>
         </div>
       </section>

@@ -5,7 +5,6 @@ let activeQrMode = "checkin"; // 'checkin' | 'enroll'
 let latestQrUrls = { checkin: "", enroll: "" };
 let selectedBulkFiles = [];
 let allStudentsCache = [];
-let currentSimRemaining = 0;
 let lastDashLoadAt = 0;
 let dashThrottleTimer = null;
 const selectedStudentIds = new Set();
@@ -58,12 +57,6 @@ async function teacherFetch(url, options = {}) {
 // -------------------------
 // Navigation & View States
 // -------------------------
-const SECTION_LABELS = {
-  live: "Điểm danh Hôm nay",
-  roster: "Danh sách Sinh viên",
-  settings: "Mạng Wi-Fi Trường",
-};
-
 function switchSection(sectionName) {
   ["live", "roster", "settings"].forEach((name) => {
     document
@@ -78,10 +71,6 @@ function switchSection(sectionName) {
       : "nav-tab usth-nav-item";
   });
 
-  const bc = document.getElementById("breadcrumb-current");
-  if (bc && SECTION_LABELS[sectionName]) {
-    bc.textContent = SECTION_LABELS[sectionName];
-  }
   const drawer = document.getElementById("mobile-menu-drawer");
   if (drawer) drawer.classList.add("hidden");
   refreshIcons();
@@ -218,20 +207,10 @@ async function loadDashboard() {
     document.getElementById("kpi-enrolled").textContent = `${enrolledTotal} / ${students.length}`;
 
     // Phòng chờ Ticketbox KPI
-    const q = data.queue || { active_scanners: 0, max_concurrent: 15, waiting_total: 0, simulated_remaining: 0 };
-    currentSimRemaining = q.simulated_remaining || 0;
+    const q = data.queue || { active_scanners: 0, max_concurrent: 15, waiting_total: 0 };
     document.getElementById("kpi-queue-text").textContent =
       `${q.active_scanners} / ${q.max_concurrent} luồng • ${q.waiting_total} chờ`;
     document.getElementById("cfg-max-concurrent").value = String(q.max_concurrent);
-
-    const simBtn = document.getElementById("btn-toggle-crowd-sim");
-    if (currentSimRemaining > 0) {
-      simBtn.textContent = `Dừng giả lập (còn ${currentSimRemaining} SV ảo)`;
-      simBtn.className = "mt-1.5 text-[11px] font-semibold text-[#e31e24] hover:underline";
-    } else {
-      simBtn.textContent = "+ Giả lập 60 SV xếp hàng";
-      simBtn.className = "mt-1.5 text-[11px] font-semibold text-[#20328f] hover:underline";
-    }
 
     const wifiText = s.require_wifi_match
       ? `Đang khóa (${s.allowed_cidr})`
@@ -845,21 +824,34 @@ document.getElementById("photo-modal").addEventListener("click", (e) => {
   if (e.target.id === "photo-modal") document.getElementById("photo-modal").classList.add("hidden");
 });
 
-document.getElementById("btn-login").addEventListener("click", async () => {
+async function submitTeacherLogin() {
   const pin = document.getElementById("teacher-pin-input").value.trim();
+  if (!pin) {
+    showLoginView("Vui lòng nhập mã PIN quản trị.");
+    return;
+  }
   const res = await fetch("/api/teacher/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ pin }),
   });
   if (!res.ok) {
-    showLoginView("Mã PIN không chính xác (mặc định demo: 123456).");
+    showLoginView("Mã PIN quản trị không chính xác. Vui lòng thử lại.");
     return;
   }
   teacherPin = pin;
   sessionStorage.setItem("smartclass_teacher_pin", pin);
+  document.getElementById("teacher-pin-input").value = "";
   await loadDashboard();
   connectTeacherSocket();
+}
+
+document.getElementById("btn-login").addEventListener("click", submitTeacherLogin);
+document.getElementById("teacher-pin-input")?.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    submitTeacherLogin();
+  }
 });
 
 document.getElementById("btn-logout").addEventListener("click", () => {
@@ -959,26 +951,6 @@ document.getElementById("btn-reset-today").addEventListener("click", async () =>
   loadDashboard();
 });
 
-document.getElementById("btn-toggle-crowd-sim").addEventListener("click", async () => {
-  if (currentSimRemaining > 0) {
-    await teacherFetch("/api/teacher/queue/simulate", {
-      method: "POST",
-      body: JSON.stringify({ clear: true, count: 1, max_concurrent: 15 }),
-    });
-    await teacherFetch("/api/teacher/queue/config", {
-      method: "POST",
-      body: JSON.stringify({ max_concurrent: 15 }),
-    });
-  } else {
-    // Bơm 60 SV ảo với 5 luồng song song để người dùng cầm iPhone thấy rõ số thứ tự tụt dần ~12 giây
-    await teacherFetch("/api/teacher/queue/simulate", {
-      method: "POST",
-      body: JSON.stringify({ clear: false, count: 60, max_concurrent: 5 }),
-    });
-  }
-  loadDashboard();
-});
-
 document.getElementById("btn-save-queue-limit").addEventListener("click", async () => {
   const val = parseInt(document.getElementById("cfg-max-concurrent").value.trim(), 10) || 15;
   await teacherFetch("/api/teacher/queue/config", {
@@ -986,6 +958,48 @@ document.getElementById("btn-save-queue-limit").addEventListener("click", async 
     body: JSON.stringify({ max_concurrent: Math.max(1, Math.min(100, val)) }),
   });
   loadDashboard();
+});
+
+document.getElementById("btn-change-pin")?.addEventListener("click", async () => {
+  const curEl = document.getElementById("cfg-current-pin");
+  const newEl = document.getElementById("cfg-new-pin");
+  const toast = document.getElementById("pin-change-toast");
+  const currentPin = (curEl?.value || "").trim();
+  const newPin = (newEl?.value || "").trim();
+
+  const showPinToast = (msg, ok) => {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.className = ok
+      ? "rounded-xl p-3 text-sm font-medium bg-[#e7f9ed] border border-emerald-200 text-[#16a34a]"
+      : "rounded-xl p-3 text-sm font-medium bg-red-50 border border-red-200 text-red-700";
+    toast.classList.remove("hidden");
+  };
+
+  if (!currentPin || newPin.length < 4) {
+    showPinToast("Vui lòng nhập mã PIN hiện tại và mã PIN mới (ít nhất 4 ký tự).", false);
+    return;
+  }
+
+  try {
+    const resp = await teacherFetch("/api/teacher/change-pin", {
+      method: "POST",
+      body: JSON.stringify({ current_pin: currentPin, new_pin: newPin }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      showPinToast(data.detail || "Không thể đổi mã PIN.", false);
+      return;
+    }
+    teacherPin = newPin;
+    sessionStorage.setItem("smartclass_teacher_pin", newPin);
+    if (curEl) curEl.value = "";
+    if (newEl) newEl.value = "";
+    connectTeacherSocket();
+    showPinToast(data.message || "Đã đổi mã PIN thành công!", true);
+  } catch (err) {
+    showPinToast(err.message || "Lỗi kết nối máy chủ.", false);
+  }
 });
 
 document.getElementById("btn-export-csv").addEventListener("click", async () => {

@@ -82,9 +82,8 @@ async function validateGate() {
 
 async function runEnrollmentFlow() {
   const studentId = document.getElementById("enroll-student-id").value.trim().toUpperCase();
-  const fullName = document.getElementById("enroll-full-name").value.trim();
-  const classCode = document.getElementById("enroll-class-code").value.trim();
   const formErr = document.getElementById("form-error");
+  const startBtn = document.getElementById("btn-start-enroll");
 
   formErr.classList.add("hidden");
   if (!studentId) {
@@ -92,6 +91,26 @@ async function runEnrollmentFlow() {
     formErr.classList.remove("hidden");
     return;
   }
+
+  // Tra cứu tự động Họ tên & Lớp từ danh sách học phần trước khi bật Camera
+  startBtn.disabled = true;
+  let studentInfo;
+  try {
+    studentInfo = await safeFetchJson(
+      `/api/enroll/lookup?token=${encodeURIComponent(enrollToken)}&student_id=${encodeURIComponent(studentId)}`
+    );
+  } catch (err) {
+    formErr.textContent = err.message;
+    formErr.classList.remove("hidden");
+    startBtn.disabled = false;
+    return;
+  }
+  startBtn.disabled = false;
+
+  const nameEl = document.getElementById("resolved-student-name");
+  const metaEl = document.getElementById("resolved-student-meta");
+  if (nameEl) nameEl.textContent = studentInfo.full_name || studentId;
+  if (metaEl) metaEl.textContent = `${studentInfo.student_id} • ${studentInfo.class_code || ""}`;
 
   const promptEl = document.getElementById("enroll-prompt");
   const badgeEl = document.getElementById("enroll-step-badge");
@@ -138,15 +157,12 @@ async function runEnrollmentFlow() {
         body: JSON.stringify({
           enroll_token: enrollToken,
           student_id: studentId,
-          full_name: fullName || undefined,
-          class_code: classCode || undefined,
           center_image: captured.center,
           left_image: captured.left,
           right_image: captured.right,
         }),
       });
 
-      localStorage.setItem("smartclass_mssv", studentId);
       showDoneState({
         ok: true,
         title: "Đăng ký hoàn tất",
@@ -264,9 +280,10 @@ document.getElementById("btn-retry-enroll").addEventListener("click", () => {
 
 (function initEnrollApp() {
   if (window.lucide) window.lucide.createIcons();
-  const savedMssv = localStorage.getItem("smartclass_mssv");
-  if (savedMssv) {
-    document.getElementById("enroll-student-id").value = savedMssv;
-  }
+  try {
+    localStorage.removeItem("smartclass_mssv");
+  } catch (_) {}
+  const sidEl = document.getElementById("enroll-student-id");
+  if (sidEl) sidEl.value = "";
   validateGate();
 })();

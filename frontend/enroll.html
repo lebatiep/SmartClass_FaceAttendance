@@ -56,16 +56,7 @@
     </div>
   </header>
 
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-10">
-    <!-- Breadcrumb chuẩn ERP USTH -->
-    <nav class="flex items-center gap-2 text-xs sm:text-[13px] text-slate-500 mb-4" aria-label="Breadcrumb">
-      <a href="/" class="hover:text-[#20328f]">Trang chủ</a>
-      <span>/</span>
-      <span>Học tập</span>
-      <span>/</span>
-      <span class="font-semibold text-[#20328f]">Đăng ký Face ID đầu kỳ</span>
-    </nav>
-
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10">
     <!-- Folder Tab -->
     <div class="usth-folder-bar mb-6">
       <div class="usth-folder-tab">
@@ -100,53 +91,27 @@
         <div class="p-6">
           <div class="mb-5">
             <span class="inline-flex items-center gap-1 text-xs font-bold text-[#20328f] bg-[#dce6f9] px-3 py-1 rounded-full mb-2.5">
-              Bước 1 / 2 &bull; Thông tin sinh viên USTH
+              Bước 1 / 2 &bull; Xác nhận mã sinh viên
             </span>
             <h2 class="text-lg font-bold text-slate-900">Tạo hồ sơ Face ID của bạn</h2>
             <p class="text-sm text-slate-500 mt-1">
-              Sau khi quét đủ 3 góc mặt, hồ sơ sẽ tự động khóa bảo vệ cho suốt học kỳ.
+              Chỉ cần nhập Mã số sinh viên, hệ thống sẽ tự động tra cứu Họ tên &amp; Lớp từ danh sách học phần.
             </p>
           </div>
 
-          <div class="space-y-4 mb-6">
-            <div>
-              <label for="enroll-student-id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Mã số sinh viên (<span class="text-[#e31e24]">MSSV</span>)
-              </label>
-              <input
-                id="enroll-student-id"
-                type="text"
-                value="23BA14282"
-                placeholder="Ví dụ: 23BA14282"
-                class="usth-input w-full h-11 px-3.5 text-sm font-bold text-[#20328f] uppercase"
-              />
-            </div>
-
-            <div>
-              <label for="enroll-full-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Họ và tên sinh viên
-              </label>
-              <input
-                id="enroll-full-name"
-                type="text"
-                value="Nguyễn Minh Quân"
-                placeholder="Nhập đầy đủ họ và tên"
-                class="usth-input w-full h-11 px-3.5 text-sm font-medium"
-              />
-            </div>
-
-            <div>
-              <label for="enroll-class-code" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Mã lớp / Ngành học
-              </label>
-              <input
-                id="enroll-class-code"
-                type="text"
-                value="ICT-K23"
-                placeholder="Ví dụ: ICT-K23"
-                class="usth-input w-full h-11 px-3.5 text-sm font-semibold uppercase"
-              />
-            </div>
+          <div class="mb-5">
+            <label for="enroll-student-id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+              Mã số sinh viên (<span class="text-[#e31e24]">MSSV</span>)
+            </label>
+            <input
+              id="enroll-student-id"
+              type="text"
+              value=""
+              autocomplete="off"
+              placeholder="Nhập mã sinh viên ở đây"
+              class="usth-input w-full h-12 px-4 text-base font-bold text-[#20328f] uppercase tracking-wide placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400"
+            />
+            <p class="text-xs text-slate-400 mt-1.5">Sau khi quét đủ 3 góc mặt, hồ sơ sẽ tự động khóa bảo vệ cho suốt học kỳ.</p>
           </div>
 
           <div id="form-error" class="hidden rounded-xl p-3 text-sm mb-4 bg-red-50 border border-red-200 text-red-700"></div>
@@ -166,12 +131,17 @@
       <section id="enroll-step-camera" class="hidden bg-white rounded-2xl border border-[#dfe6f2] shadow-[0_8px_28px_rgba(25,38,112,0.06)] overflow-hidden">
         <div class="h-1.5 w-full bg-gradient-to-r from-[#20328f] to-[#e31e24]"></div>
         <div class="p-5">
-          <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center justify-between mb-2.5">
             <button id="btn-back-form" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-[#20328f] hover:bg-[#eef2fc] py-1.5 px-3 rounded-full border border-[#bfd0f2] transition">
               <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-              <span>Sửa thông tin</span>
+              <span>Đổi MSSV</span>
             </button>
             <span id="enroll-step-badge" class="text-xs font-semibold text-[#20328f] bg-[#dce6f9] px-3 py-1 rounded-full">Góc 1/3</span>
+          </div>
+
+          <div id="resolved-student-banner" class="mb-3 px-3 py-2 rounded-xl bg-[#f4f7fd] border border-[#dce6f9] text-xs text-slate-700 flex items-center justify-between gap-2">
+            <span id="resolved-student-name" class="font-bold text-[#20328f] truncate">--</span>
+            <span id="resolved-student-meta" class="font-semibold text-slate-500 shrink-0">--</span>
           </div>
 
           <!-- 3 chip tiến trình góc mặt trực quan -->

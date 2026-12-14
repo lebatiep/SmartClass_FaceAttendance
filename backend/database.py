@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -117,6 +118,14 @@ def init_db(db_path: Path = DB_PATH) -> None:
                 "ALTER TABLE attendance_logs ADD COLUMN checkin_photo_rel_path TEXT"
             )
 
+        cfg_cols = {
+            r[1] for r in conn.execute("PRAGMA table_info(system_settings)").fetchall()
+        }
+        if "teacher_pin" not in cfg_cols:
+            conn.execute(
+                "ALTER TABLE system_settings ADD COLUMN teacher_pin TEXT NOT NULL DEFAULT '123456'"
+            )
+
         cfg_count = conn.execute("SELECT COUNT(*) FROM system_settings").fetchone()[0]
         if cfg_count == 0:
             conn.execute(
@@ -152,6 +161,33 @@ def get_settings(db_path: Path = DB_PATH) -> dict[str, Any]:
     with get_db(db_path) as conn:
         row = conn.execute("SELECT * FROM system_settings WHERE id = 1").fetchone()
     return dict(row)
+
+
+def get_teacher_pin(db_path: Path = DB_PATH) -> str:
+    env_pin = os.getenv("SMARTCLASS_TEACHER_PIN", "").strip()
+    if env_pin:
+        return env_pin
+    try:
+        with get_db(db_path) as conn:
+            row = conn.execute(
+                "SELECT teacher_pin FROM system_settings WHERE id = 1"
+            ).fetchone()
+            if row and row["teacher_pin"]:
+                return str(row["teacher_pin"]).strip()
+    except Exception:
+        pass
+    return "123456"
+
+
+def update_teacher_pin(new_pin: str, db_path: Path = DB_PATH) -> None:
+    cleaned = new_pin.strip()
+    if len(cleaned) < 4:
+        raise ValueError("Mã PIN mới phải có ít nhất 4 ký tự.")
+    with get_db(db_path) as conn:
+        conn.execute(
+            "UPDATE system_settings SET teacher_pin = ?, updated_at = ? WHERE id = 1",
+            (cleaned, local_now_iso()),
+        )
 
 
 def update_settings(

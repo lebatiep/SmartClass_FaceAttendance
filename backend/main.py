@@ -173,12 +173,17 @@ def _resolve_active_settings(client_ip: str) -> dict[str, Any]:
     return cfg
 
 
+def get_active_teacher_pin() -> str:
+    return db.get_teacher_pin()
+
+
 def require_teacher_pin(
     x_teacher_pin: str | None = Header(default=None),
     pin: str | None = Query(default=None),
 ) -> None:
     candidate = (x_teacher_pin or pin or "").strip()
-    if not candidate or not hmac.compare_digest(candidate, TEACHER_PIN):
+    active_pin = get_active_teacher_pin()
+    if not candidate or not hmac.compare_digest(candidate, active_pin):
         raise HTTPException(
             status_code=401,
             detail="Mã PIN Giảng viên không chính xác.",
@@ -190,6 +195,11 @@ def require_teacher_pin(
 # -------------------------
 class TeacherLoginRequest(BaseModel):
     pin: str
+
+
+class TeacherChangePinRequest(BaseModel):
+    current_pin: str
+    new_pin: str = Field(..., min_length=4, max_length=64)
 
 
 class StudentCreateRequest(BaseModel):
@@ -402,6 +412,60 @@ async def api_validate_enrollment_link(
     }
 
 
+@app.get("/api/enroll/lookup")
+async def api_lookup_enrollment_student(
+    token: str, student_id: str, request: Request
+) -> dict[str, Any]:
+    """Tra cứu tự động Họ tên & Lớp từ Mã số sinh viên trước khi bật Camera quét 3 góc."""
+    client_ip = extract_client_ip(request)
+    cfg = _resolve_active_settings(client_ip)
+
+    if not bool(cfg["enrollment_open"]):
+        raise HTTPException(
+            status_code=403,
+            detail="Cổng đăng ký khuôn mặt đầu kỳ hiện đang ĐÓNG bởi Giảng viên.",
+        )
+    if not token or not hmac.compare_digest(token.strip(), cfg["enroll_token"]):
+        raise HTTPException(
+            status_code=403,
+            detail="Mã QR đăng ký đầu kỳ không hợp lệ hoặc đã được Giảng viên làm mới.",
+        )
+
+    wifi_res = verify_school_wifi(
+        client_ip=client_ip,
+        allowed_cidr=cfg["allowed_cidr"],
+        require_wifi_match=bool(cfg["require_wifi_match"]),
+    )
+    if not wifi_res["allowed"]:
+        raise HTTPException(status_code=403, detail=wifi_res["reason"])
+
+    sid = student_id.strip().upper()
+    if not sid:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập Mã số sinh viên (MSSV).")
+
+    student = db.get_student(sid)
+    if student is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"MSSV {sid} chưa có trong danh sách lớp học phần. Vui lòng kiểm tra lại mã số hoặc báo Giảng viên bổ sung.",
+        )
+    if int(student["is_face_locked"]) == 1:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                f"Hồ sơ khuôn mặt của {student['full_name']} ({sid}) đã được KHÓA bảo vệ. "
+                "Nếu cần đăng ký lại, vui lòng báo Giảng viên mở khóa trên trang quản trị."
+            ),
+        )
+
+    return {
+        "ok": True,
+        "student_id": student["student_id"],
+        "full_name": student["full_name"],
+        "class_code": student["class_code"],
+    }
+
+
 @app.post("/api/enroll/submit")
 async def api_submit_enrollment(
     payload: EnrollmentSubmitRequest, request: Request
@@ -434,7 +498,7 @@ async def api_submit_enrollment(
         if not payload.full_name:
             raise HTTPException(
                 status_code=404,
-                detail=f"MSSV {sid} chưa có trong danh sách lớp. Vui lòng nhập thêm Họ và tên.",
+                detail=f"MSSV {sid} chưa có trong danh sách lớp học phần. Vui lòng kiểm tra lại mã số hoặc báo Giảng viên bổ sung.",
             )
         student = db.upsert_student(
             student_id=sid,
@@ -603,9 +667,26 @@ async def api_verify_attendance(
 # -------------------------
 @app.post("/api/teacher/login")
 async def api_teacher_login(payload: TeacherLoginRequest) -> dict[str, Any]:
-    if not hmac.compare_digest(payload.pin.strip(), TEACHER_PIN):
+    if not hmac.compare_digest(payload.pin.strip(), get_active_teacher_pin()):
         raise HTTPException(status_code=401, detail="Mã PIN Giảng viên không đúng.")
     return {"ok": True}
+
+
+@app.post("/api/teacher/change-pin", dependencies=[Depends(require_teacher_pin)])
+async def api_teacher_change_pin(payload: TeacherChangePinRequest) -> dict[str, Any]:
+    if os.getenv("SMARTCLASS_TEACHER_PIN", "").strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Hệ thống đang khóa mã PIN cứng qua biến môi trường SMARTCLASS_TEACHER_PIN.",
+        )
+    active_pin = get_active_teacher_pin()
+    if not hmac.compare_digest(payload.current_pin.strip(), active_pin):
+        raise HTTPException(status_code=400, detail="Mã PIN hiện tại không chính xác.")
+    new_pin = payload.new_pin.strip()
+    if len(new_pin) < 4:
+        raise HTTPException(status_code=400, detail="Mã PIN mới phải có ít nhất 4 ký tự.")
+    db.update_teacher_pin(new_pin)
+    return {"ok": True, "message": "Đã cập nhật mã PIN quản trị mới thành công."}
 
 
 @app.get("/api/teacher/dashboard", dependencies=[Depends(require_teacher_pin)])
@@ -624,11 +705,12 @@ async def api_teacher_dashboard(request: Request) -> dict[str, Any]:
 
     checkin_qr_url = f"{base}/"
     enroll_qr_url = f"{base}/enroll?token={cfg['enroll_token']}"
+    safe_cfg = {k: v for k, v in cfg.items() if k != "teacher_pin"}
 
     return {
         "today": today,
         "teacher_ip": client_ip,
-        "settings": cfg,
+        "settings": safe_cfg,
         "checkin_qr_url": checkin_qr_url,
         "enroll_qr_url": enroll_qr_url,
         "students": db.list_students(),
@@ -953,7 +1035,7 @@ async def api_teacher_export_csv() -> Response:
 
 @app.websocket("/ws/teacher")
 async def teacher_websocket(websocket: WebSocket, pin: str = Query(default="")) -> None:
-    if not hmac.compare_digest(pin.strip(), TEACHER_PIN):
+    if not hmac.compare_digest(pin.strip(), get_active_teacher_pin()):
         await websocket.close(code=1008)
         return
     await ws_hub.connect(websocket)

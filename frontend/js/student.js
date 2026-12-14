@@ -143,7 +143,6 @@ async function requestQueueSlotAndStart() {
     return;
   }
 
-  localStorage.setItem("smartclass_mssv", studentId);
   startBtn.disabled = true;
 
   try {
@@ -511,7 +510,10 @@ document.getElementById("btn-cancel-camera").addEventListener("click", async () 
   showView(viewInput);
 });
 
-document.getElementById("btn-scan-again").addEventListener("click", () => {
+document.getElementById("btn-scan-again").addEventListener("click", (e) => {
+  if (e.currentTarget.textContent.trim() === "Hoàn tất") {
+    document.getElementById("student-id").value = "";
+  }
   showView(viewInput);
   checkStudentWifiStatus();
 });
@@ -524,9 +526,10 @@ window.addEventListener("pagehide", () => {
 
 (function initStudentApp() {
   if (window.lucide) window.lucide.createIcons();
-  const savedMssv = localStorage.getItem("smartclass_mssv");
-  if (savedMssv) {
-    document.getElementById("student-id").value = savedMssv;
-  }
+  try {
+    localStorage.removeItem("smartclass_mssv");
+  } catch (_) {}
+  const sidEl = document.getElementById("student-id");
+  if (sidEl) sidEl.value = "";
   checkStudentWifiStatus();
 })();

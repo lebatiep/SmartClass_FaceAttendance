@@ -70,16 +70,7 @@
   </header>
 
   <!-- Nội dung trang chuẩn bố cục ERP USTH -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-10">
-    <!-- Breadcrumb chuẩn ERP USTH -->
-    <nav class="flex items-center gap-2 text-xs sm:text-[13px] text-slate-500 mb-4" aria-label="Breadcrumb">
-      <a href="/" class="hover:text-[#20328f]">Trang chủ</a>
-      <span>/</span>
-      <span>Học tập</span>
-      <span>/</span>
-      <span class="font-semibold text-[#20328f]">Điểm danh khuôn mặt</span>
-    </nav>
-
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-10">
     <!-- Thanh Folder-Tab chuẩn giao diện Thời khóa biểu USTH -->
     <div class="usth-folder-bar mb-6">
       <div class="usth-folder-tab">
@@ -123,11 +114,12 @@
             <input
               id="student-id"
               type="text"
-              value="23BA14282"
-              placeholder="Ví dụ: 23BA14282"
-              class="usth-input w-full h-12 px-4 text-base font-bold text-[#20328f] uppercase tracking-wide"
+              value=""
+              autocomplete="off"
+              placeholder="Nhập mã sinh viên ở đây"
+              class="usth-input w-full h-12 px-4 text-base font-bold text-[#20328f] uppercase tracking-wide placeholder:normal-case placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400"
             />
-            <p class="text-xs text-slate-400 mt-1.5">Mã số sẽ được tự động ghi nhớ trên thiết bị này cho các buổi học tiếp theo.</p>
+            <p class="text-xs text-slate-400 mt-1.5">Nhập đúng mã số sinh viên trong danh sách lớp học phần để bắt đầu quét.</p>
           </div>
 
           <div id="input-error" class="hidden rounded-xl p-3 text-sm mb-4 bg-red-50 border border-red-200 text-red-700"></div>
