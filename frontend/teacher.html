@@ -278,6 +278,11 @@
             <div class="min-w-0">
               <p class="text-xs font-medium text-slate-500">Ràng buộc Wi-Fi USTH</p>
               <p id="kpi-wifi" class="text-xs sm:text-[13px] font-bold text-[#20328f] mt-1.5 break-words leading-snug">Đang kiểm tra...</p>
+              <button
+                id="kpi-wifi-blocked-hint"
+                type="button"
+                class="hidden mt-1.5 text-[11px] font-semibold text-amber-700 hover:underline text-left"
+              ></button>
             </div>
             <div class="w-11 h-11 rounded-xl bg-[#eef2fc] text-[#20328f] flex items-center justify-center shrink-0">
               <i data-lucide="shield" class="w-5 h-5"></i>
@@ -551,7 +556,20 @@
 
             <div class="usth-tint-panel border border-[#d5dfef]">
               <p class="text-xs font-medium text-slate-500">Trạng thái dải mạng đang áp dụng</p>
-              <p id="dash-wifi-summary" class="text-sm font-bold text-[#20328f] mt-1">--</p>
+              <p id="dash-wifi-summary" class="text-sm font-bold text-[#20328f] mt-1 break-words">--</p>
+            </div>
+
+            <!-- Danh sách IP vừa bị chặn (hỗ trợ trường chạy nhiều đường truyền Multi-WAN / IPv4+IPv6) -->
+            <div id="blocked-wifi-box" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-xs font-bold text-amber-900">Thiết bị vừa bị chặn Wi-Fi (Có thể do trường chạy nhiều đường truyền Multi-WAN)</p>
+                  <p class="text-[11px] text-amber-800 mt-0.5">
+                    Nếu sinh viên đang ngồi tại lớp dùng Wi-Fi trường nhưng ra cổng IP khác, bấm <strong>+ Gộp dải này</strong> để cho phép song song cả hai đường truyền.
+                  </p>
+                </div>
+              </div>
+              <div id="blocked-wifi-list" class="space-y-2"></div>
             </div>
 
             <div>
@@ -581,12 +599,12 @@
               <div class="mt-3.5 space-y-3.5">
                 <div>
                   <label for="cfg-custom-cidr" class="block text-slate-600 font-medium mb-1">
-                    Dải IP CIDR Wi-Fi trường (Để trống = Tự động nhận theo mạng máy giảng viên):
+                    Dải IP CIDR Wi-Fi trường (Hỗ trợ nhiều dải cách nhau bằng dấu phẩy, để trống = Tự động quét):
                   </label>
                   <input
                     id="cfg-custom-cidr"
                     type="text"
-                    placeholder="Ví dụ: 115.78.12.0/24"
+                    placeholder="Ví dụ: 114.180.111.0/24, 222.252.253.0/24"
                     class="usth-input w-full h-10 px-3 text-sm"
                   />
                 </div>
@@ -611,9 +629,14 @@
 
             <div id="wifi-toast" class="hidden rounded-xl p-3 text-sm bg-[#e7f9ed] border border-emerald-200 text-[#16a34a] font-medium"></div>
 
-            <button id="btn-save-wifi" type="button" class="usth-btn-primary w-full h-11 text-sm">
-              Lưu &amp; Ghim mạng Wi-Fi hiện tại làm mạng trường
-            </button>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button id="btn-save-wifi" type="button" class="usth-btn-primary flex-1 h-11 text-sm px-4">
+                Lưu &amp; Ghim Wi-Fi hiện tại (Tự quét đa cổng WAN)
+              </button>
+              <button id="btn-scan-multi-wan" type="button" class="usth-btn-outline h-11 text-xs font-bold px-4 whitespace-nowrap">
+                + Quét gộp thêm cổng WAN
+              </button>
+            </div>
           </div>
         </div>
 

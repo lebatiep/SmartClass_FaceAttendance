@@ -125,6 +125,10 @@ def init_db(db_path: Path = DB_PATH) -> None:
             conn.execute(
                 "ALTER TABLE system_settings ADD COLUMN teacher_pin TEXT NOT NULL DEFAULT '123456'"
             )
+        if "last_code_pin" not in cfg_cols:
+            conn.execute(
+                "ALTER TABLE system_settings ADD COLUMN last_code_pin TEXT NOT NULL DEFAULT '123456'"
+            )
 
         cfg_count = conn.execute("SELECT COUNT(*) FROM system_settings").fetchone()[0]
         if cfg_count == 0:
@@ -163,20 +167,29 @@ def get_settings(db_path: Path = DB_PATH) -> dict[str, Any]:
     return dict(row)
 
 
-def get_teacher_pin(db_path: Path = DB_PATH) -> str:
+def get_teacher_pin(code_default: str = "123456", db_path: Path = DB_PATH) -> str:
     env_pin = os.getenv("SMARTCLASS_TEACHER_PIN", "").strip()
     if env_pin:
         return env_pin
+    code_pin = code_default.strip() or "123456"
     try:
         with get_db(db_path) as conn:
             row = conn.execute(
-                "SELECT teacher_pin FROM system_settings WHERE id = 1"
+                "SELECT teacher_pin, last_code_pin FROM system_settings WHERE id = 1"
             ).fetchone()
-            if row and row["teacher_pin"]:
-                return str(row["teacher_pin"]).strip()
+            if row:
+                # Nếu người dùng vừa sửa trực tiếp dòng TEACHER_PIN trong main.py, tự đồng bộ ngay vào DB
+                if (row["last_code_pin"] or "123456") != code_pin:
+                    conn.execute(
+                        "UPDATE system_settings SET teacher_pin = ?, last_code_pin = ?, updated_at = ? WHERE id = 1",
+                        (code_pin, code_pin, local_now_iso()),
+                    )
+                    return code_pin
+                if row["teacher_pin"]:
+                    return str(row["teacher_pin"]).strip()
     except Exception:
         pass
-    return "123456"
+    return code_pin
 
 
 def update_teacher_pin(new_pin: str, db_path: Path = DB_PATH) -> None:

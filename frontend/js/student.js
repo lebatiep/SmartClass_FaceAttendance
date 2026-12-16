@@ -118,7 +118,7 @@ async function checkStudentWifiStatus() {
       dot.className = "w-2 h-2 rounded-full bg-red-500";
       pillText.textContent = "Chưa vào Wi-Fi Trường";
       alertBox.className = "rounded-xl p-3.5 text-sm mb-5 bg-red-50 border border-red-200 text-red-700 flex items-start gap-2.5";
-      alertText.textContent = wf.reason;
+      alertText.textContent = `${wf.reason} (Nếu đã vào đúng Wi-Fi trường có nhiều đường truyền, hãy báo Giảng viên bấm "+ Gộp dải này" cho IP ${wf.client_ip} trên màn hình quản trị).`;
       startBtn.disabled = true;
     }
   } catch (err) {

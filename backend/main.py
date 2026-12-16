@@ -32,8 +32,11 @@ from pydantic import BaseModel, Field
 from backend import bulk_importer
 from backend import database as db
 from backend.network_guard import (
+    blocked_wifi_tracker,
     derive_school_cidr,
+    discover_local_wan_cidrs,
     extract_client_ip,
+    merge_cidrs,
     verify_school_wifi,
 )
 from backend.vision_engine import BankingVisionEngine, VisionWorkerPool, decode_base64_image
@@ -43,7 +46,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
 
 # Mã PIN bảo vệ trang Quản trị Giảng viên (có thể đặt biến môi trường SMARTCLASS_TEACHER_PIN)
-TEACHER_PIN = os.getenv("SMARTCLASS_TEACHER_PIN", "123456")
+TEACHER_PIN = os.getenv("SMARTCLASS_TEACHER_PIN", "12345667")
 
 vision_pool = VisionWorkerPool()
 vision_engine: BankingVisionEngine = vision_pool.primary
@@ -173,8 +176,20 @@ def _resolve_active_settings(client_ip: str) -> dict[str, Any]:
     return cfg
 
 
+def _verify_and_track_wifi(request: Request, cfg: dict[str, Any]) -> dict[str, Any]:
+    client_ip = extract_client_ip(request)
+    res = verify_school_wifi(
+        client_ip=client_ip,
+        allowed_cidr=cfg["allowed_cidr"],
+        require_wifi_match=bool(cfg["require_wifi_match"]),
+    )
+    if not res["allowed"]:
+        blocked_wifi_tracker.record(client_ip, request.headers.get("user-agent", ""))
+    return res
+
+
 def get_active_teacher_pin() -> str:
-    return db.get_teacher_pin()
+    return db.get_teacher_pin(code_default=TEACHER_PIN)
 
 
 def require_teacher_pin(
@@ -239,6 +254,11 @@ class TeacherWifiUpdateRequest(BaseModel):
     lock_to_current_ip: bool = True
     require_wifi_match: bool = True
     attendance_open: bool = True
+    probe_multi_wan: bool = False
+
+
+class TeacherAllowCidrRequest(BaseModel):
+    cidr: str = Field(..., min_length=3, max_length=256)
 
 
 class TeacherEnrollmentGateRequest(BaseModel):
@@ -297,11 +317,9 @@ async def api_student_status(request: Request) -> dict[str, Any]:
     """API dành riêng cho App Sinh viên quét điểm danh (không bao giờ trả về enroll_token)."""
     client_ip = extract_client_ip(request)
     cfg = _resolve_active_settings(client_ip)
-    wifi_res = verify_school_wifi(
-        client_ip=client_ip,
-        allowed_cidr=cfg["allowed_cidr"],
-        require_wifi_match=bool(cfg["require_wifi_match"]),
-    )
+    wifi_res = _verify_and_track_wifi(request, cfg)
+    if not wifi_res["allowed"]:
+        await ws_hub.broadcast_throttled({"event": "WIFI_BLOCKED_ATTEMPT"}, min_interval=1.0)
     return {
         "campus_name": cfg["campus_name"],
         "attendance_open": bool(cfg["attendance_open"]),
@@ -329,12 +347,9 @@ async def api_queue_join(
             detail="Cổng điểm danh hiện đang tạm đóng bởi Giảng viên.",
         )
 
-    wifi_res = verify_school_wifi(
-        client_ip=client_ip,
-        allowed_cidr=cfg["allowed_cidr"],
-        require_wifi_match=bool(cfg["require_wifi_match"]),
-    )
+    wifi_res = _verify_and_track_wifi(request, cfg)
     if not wifi_res["allowed"]:
+        await ws_hub.broadcast_throttled({"event": "WIFI_BLOCKED_ATTEMPT"}, min_interval=1.0)
         raise HTTPException(status_code=403, detail=wifi_res["reason"])
 
     sid = payload.student_id.strip().upper()
@@ -376,11 +391,9 @@ async def api_validate_enrollment_link(
     client_ip = extract_client_ip(request)
     cfg = _resolve_active_settings(client_ip)
 
-    wifi_res = verify_school_wifi(
-        client_ip=client_ip,
-        allowed_cidr=cfg["allowed_cidr"],
-        require_wifi_match=bool(cfg["require_wifi_match"]),
-    )
+    wifi_res = _verify_and_track_wifi(request, cfg)
+    if not wifi_res["allowed"]:
+        await ws_hub.broadcast_throttled({"event": "WIFI_BLOCKED_ATTEMPT"}, min_interval=1.0)
 
     token_ok = bool(token) and hmac.compare_digest(token.strip(), cfg["enroll_token"])
     gate_open = bool(cfg["enrollment_open"])
@@ -431,12 +444,9 @@ async def api_lookup_enrollment_student(
             detail="Mã QR đăng ký đầu kỳ không hợp lệ hoặc đã được Giảng viên làm mới.",
         )
 
-    wifi_res = verify_school_wifi(
-        client_ip=client_ip,
-        allowed_cidr=cfg["allowed_cidr"],
-        require_wifi_match=bool(cfg["require_wifi_match"]),
-    )
+    wifi_res = _verify_and_track_wifi(request, cfg)
     if not wifi_res["allowed"]:
+        await ws_hub.broadcast_throttled({"event": "WIFI_BLOCKED_ATTEMPT"}, min_interval=1.0)
         raise HTTPException(status_code=403, detail=wifi_res["reason"])
 
     sid = student_id.strip().upper()
@@ -484,12 +494,9 @@ async def api_submit_enrollment(
             detail="Mã QR đăng ký đầu kỳ không hợp lệ hoặc đã hết hiệu lực.",
         )
 
-    wifi_res = verify_school_wifi(
-        client_ip=client_ip,
-        allowed_cidr=cfg["allowed_cidr"],
-        require_wifi_match=bool(cfg["require_wifi_match"]),
-    )
+    wifi_res = _verify_and_track_wifi(request, cfg)
     if not wifi_res["allowed"]:
+        await ws_hub.broadcast_throttled({"event": "WIFI_BLOCKED_ATTEMPT"}, min_interval=1.0)
         raise HTTPException(status_code=403, detail=wifi_res["reason"])
 
     sid = payload.student_id.strip().upper()
@@ -586,12 +593,9 @@ async def api_verify_attendance(
             detail="Cổng điểm danh hiện đang tạm đóng bởi Giảng viên.",
         )
 
-    wifi_check = verify_school_wifi(
-        client_ip=client_ip,
-        allowed_cidr=cfg["allowed_cidr"],
-        require_wifi_match=bool(cfg["require_wifi_match"]),
-    )
+    wifi_check = _verify_and_track_wifi(request, cfg)
     if not wifi_check["allowed"]:
+        await ws_hub.broadcast_throttled({"event": "WIFI_BLOCKED_ATTEMPT"}, min_interval=1.0)
         raise HTTPException(status_code=403, detail=wifi_check["reason"])
 
     sid = payload.student_id.strip().upper()
@@ -693,19 +697,22 @@ async def api_teacher_change_pin(payload: TeacherChangePinRequest) -> dict[str, 
 async def api_teacher_dashboard(request: Request) -> dict[str, Any]:
     client_ip = extract_client_ip(request)
     cfg = _resolve_active_settings(client_ip)
-    # Nếu trước đó test localhost bị lưu LOCAL_AND_LAN, khi Giảng viên mở qua HTTPS Tunnel (IP Public) thì tự đồng bộ sang dải Wi-Fi hiện tại của Giảng viên
+    # Nếu trước đó test localhost bị lưu LOCAL_AND_LAN, khi Giảng viên mở qua HTTPS Tunnel (IP Public) thì tự đồng bộ sang dải Wi-Fi (kèm quét đa cổng WAN) của Giảng viên
     ip_obj = ipaddress.ip_address(client_ip)
     if cfg["allowed_cidr"] == "LOCAL_AND_LAN" and not ip_obj.is_loopback and not ip_obj.is_private:
+        probed = await asyncio.to_thread(discover_local_wan_cidrs)
+        primary = derive_school_cidr(client_ip)
+        merged = merge_cidrs(primary, *probed)
         cfg = db.update_settings(
             school_ip=client_ip,
-            allowed_cidr=derive_school_cidr(client_ip),
+            allowed_cidr=merged,
         )
     base = _base_url(request)
     today = db.local_today_str()
 
     checkin_qr_url = f"{base}/"
     enroll_qr_url = f"{base}/enroll?token={cfg['enroll_token']}"
-    safe_cfg = {k: v for k, v in cfg.items() if k != "teacher_pin"}
+    safe_cfg = {k: v for k, v in cfg.items() if k not in ("teacher_pin", "last_code_pin")}
 
     return {
         "today": today,
@@ -717,6 +724,7 @@ async def api_teacher_dashboard(request: Request) -> dict[str, Any]:
         "attendance": db.list_daily_attendance(today),
         "queue": waiting_room.get_room_metrics(),
         "ai_workers": vision_pool.num_workers,
+        "blocked_attempts": blocked_wifi_tracker.list_unallowed(cfg["allowed_cidr"]),
     }
 
 
@@ -751,7 +759,12 @@ async def api_teacher_update_wifi(
             allowed_cidr = derive_school_cidr(client_ip, payload.custom_cidr.strip())
             school_ip = client_ip
         elif payload.lock_to_current_ip or cur["allowed_cidr"] == "AUTO":
-            allowed_cidr = derive_school_cidr(client_ip)
+            primary_cidr = derive_school_cidr(client_ip)
+            if payload.probe_multi_wan:
+                probed = await asyncio.to_thread(discover_local_wan_cidrs)
+                allowed_cidr = merge_cidrs(primary_cidr, *probed)
+            else:
+                allowed_cidr = primary_cidr
             school_ip = client_ip
         else:
             allowed_cidr = cur["allowed_cidr"]
@@ -770,6 +783,42 @@ async def api_teacher_update_wifi(
     )
     await ws_hub.broadcast({"event": "SETTINGS_UPDATED"})
     return {"ok": True, "settings": updated}
+
+
+@app.post("/api/teacher/wifi/allow-cidr", dependencies=[Depends(require_teacher_pin)])
+async def api_teacher_allow_extra_cidr(
+    payload: TeacherAllowCidrRequest, request: Request
+) -> dict[str, Any]:
+    """Gộp thêm 1 dải cổng WAN phụ của trường vào danh sách Wi-Fi hợp lệ mà không ghi đè cổng chính."""
+    cur = db.get_settings()
+    try:
+        merged = merge_cidrs(cur["allowed_cidr"], payload.cidr.strip())
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400, detail=f"Dải IP/CIDR bổ sung không hợp lệ: {exc}"
+        ) from exc
+
+    updated = db.update_settings(allowed_cidr=merged)
+    await ws_hub.broadcast({"event": "SETTINGS_UPDATED"})
+    return {"ok": True, "settings": updated}
+
+
+@app.post("/api/teacher/wifi/scan-wan", dependencies=[Depends(require_teacher_pin)])
+async def api_teacher_scan_multi_wan(request: Request) -> dict[str, Any]:
+    """Quét nhanh nhiều đường truyền Internet (Multi-WAN & IPv4/IPv6) trên Wi-Fi máy giảng viên và gộp vào danh sách."""
+    client_ip = extract_client_ip(request)
+    cur = db.get_settings()
+    probed = await asyncio.to_thread(discover_local_wan_cidrs)
+    primary = derive_school_cidr(client_ip)
+    merged = merge_cidrs(cur["allowed_cidr"], primary, *probed)
+    updated = db.update_settings(allowed_cidr=merged)
+    await ws_hub.broadcast({"event": "SETTINGS_UPDATED"})
+    return {
+        "ok": True,
+        "discovered_cidrs": probed,
+        "allowed_cidr": updated["allowed_cidr"],
+        "settings": updated,
+    }
 
 
 @app.post("/api/teacher/enrollment-gate", dependencies=[Depends(require_teacher_pin)])

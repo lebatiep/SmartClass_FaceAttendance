@@ -220,6 +220,8 @@ async function loadDashboard() {
       ? `Đang khóa cứng theo dải mạng Wi-Fi trường: ${s.allowed_cidr}`
       : "Đang tắt kiểm tra Wi-Fi (cho phép điểm danh từ mọi mạng)";
 
+    renderBlockedWifiAttempts(data.blocked_attempts || []);
+
     document.getElementById("cfg-campus-name").value = s.campus_name;
     document.getElementById("cfg-require-wifi").checked = Boolean(s.require_wifi_match);
 
@@ -267,6 +269,80 @@ async function loadDashboard() {
 // -------------------------
 // Live Attendance Table with Photo Pairs
 // -------------------------
+function renderBlockedWifiAttempts(attempts) {
+  const hintBtn = document.getElementById("kpi-wifi-blocked-hint");
+  const box = document.getElementById("blocked-wifi-box");
+  const listEl = document.getElementById("blocked-wifi-list");
+  if (!box || !listEl) return;
+
+  if (!attempts || !attempts.length) {
+    box.classList.add("hidden");
+    listEl.innerHTML = "";
+    if (hintBtn) hintBtn.classList.add("hidden");
+    return;
+  }
+
+  if (hintBtn) {
+    hintBtn.textContent = `Có ${attempts.length} dải IP khác vừa bị chặn (Bấm để duyệt thêm)`;
+    hintBtn.classList.remove("hidden");
+    hintBtn.onclick = () => switchSection("settings");
+  }
+
+  box.classList.remove("hidden");
+  listEl.innerHTML = attempts
+    .map(
+      (item) => `
+      <div class="bg-white rounded-lg border border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <p class="font-bold text-slate-900">
+            IP: <span class="font-mono text-[#20328f]">${escapeHtml(item.client_ip)}</span>
+            <span class="text-slate-400 font-normal">&rarr; Dải gợi ý:</span>
+            <span class="font-mono text-amber-800">${escapeHtml(item.suggested_cidr)}</span>
+          </p>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            ${escapeHtml(item.device_hint || "Thiết bị")} &bull; Lúc ${escapeHtml(item.last_seen || "--")} (${item.count || 1} lần thử)
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn-allow-extra-cidr usth-btn-outline h-8 px-3 text-[11px] font-bold shrink-0"
+          data-cidr="${escapeHtml(item.suggested_cidr)}"
+        >
+          + Gộp dải này
+        </button>
+      </div>`
+    )
+    .join("");
+
+  listEl.querySelectorAll(".btn-allow-extra-cidr").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const cidr = btn.dataset.cidr;
+      if (!cidr) return;
+      btn.disabled = true;
+      try {
+        const res = await teacherFetch("/api/teacher/wifi/allow-cidr", {
+          method: "POST",
+          body: JSON.stringify({ cidr }),
+        });
+        if (!res.ok) {
+          const err = await parseTeacherJson(res).catch(() => ({}));
+          alert(err.detail || "Không thể gộp dải IP.");
+          btn.disabled = false;
+          return;
+        }
+        const toast = document.getElementById("wifi-toast");
+        if (toast) {
+          toast.textContent = `Đã gộp thêm cổng Wi-Fi ${cidr} vào danh sách hợp lệ.`;
+          toast.classList.remove("hidden");
+          setTimeout(() => toast.classList.add("hidden"), 3500);
+        }
+        loadDashboard();
+      } catch (_) {
+        btn.disabled = false;
+      }
+    });
+  });
+}
 function renderAttendanceTable(records) {
   const tbody = document.getElementById("attendance-tbody");
   document.getElementById("checkin-counter").textContent = `${records.length} SV`;
@@ -891,10 +967,11 @@ document.getElementById("btn-save-wifi").addEventListener("click", async () => {
       lock_to_current_ip: true,
       require_wifi_match: reqWifi,
       attendance_open: true,
+      probe_multi_wan: !customCidr,
     }),
   });
   if (!res.ok) {
-    const err = await res.json();
+    const err = await parseTeacherJson(res).catch(() => ({}));
     alert(err.detail || "Lỗi cấu hình Wi-Fi.");
     return;
   }
@@ -902,6 +979,27 @@ document.getElementById("btn-save-wifi").addEventListener("click", async () => {
   toast.classList.remove("hidden");
   setTimeout(() => toast.classList.add("hidden"), 3000);
   loadDashboard();
+});
+
+document.getElementById("btn-scan-multi-wan")?.addEventListener("click", async () => {
+  const btn = document.getElementById("btn-scan-multi-wan");
+  const toast = document.getElementById("wifi-toast");
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = "Đang quét cổng WAN...";
+  try {
+    const res = await teacherFetch("/api/teacher/wifi/scan-wan", { method: "POST" });
+    const data = await parseTeacherJson(res);
+    toast.textContent = `Đã gộp đa cổng mạng trường: ${data.allowed_cidr}`;
+    toast.classList.remove("hidden");
+    setTimeout(() => toast.classList.add("hidden"), 4000);
+    loadDashboard();
+  } catch (err) {
+    alert(err.message || "Không thể quét đa cổng WAN.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
 });
 
 async function submitAddSingleStudent() {
